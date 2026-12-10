@@ -683,10 +683,10 @@ body{font-stretch:100%}
 .ins-top{display:flex;gap:14px;align-items:center}
 .ins-top img{width:64px;height:64px;border-radius:16px;flex:none;box-shadow:0 6px 16px rgb(0 0 0 / .3)}
 .ins h3{font-size:1.15rem;font-stretch:125%}
-.ins ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.ins li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;background:var(--surface-2);border-radius:14px;padding:10px 12px;font-size:.92rem}
-.ins li .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:800 .85rem var(--display)}
-.ins .glyph{display:inline-flex;vertical-align:-4px;width:20px;height:20px;color:var(--accent-text)}
+.ins ol,.ins-first ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ins li,.ins-first li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;background:var(--surface-2);border-radius:14px;padding:10px 12px;font-size:.92rem}
+.ins li .n,.ins-first li .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:800 .85rem var(--display)}
+.ins .glyph,.ins-first .glyph{display:inline-flex;vertical-align:-4px;width:20px;height:20px;color:var(--accent-text)}
 .ins .why{font-size:.84rem;color:var(--muted)}
 @keyframes insIn{from{opacity:0}}
 @keyframes insUp{from{transform:translateY(100%)}}
@@ -1221,6 +1221,7 @@ addR([
 [/^Recover well\. Next ball\.$/,"しっかり回復。次の1本へ。","Recupere bem. Próxima bola."],[/^Match tomorrow (vs|at) (.+)\. Fuel up tonight\.$/,"明日は$2戦。今夜しっかり食べよう。","Jogo amanhã contra $2. Abasteça hoje à noite."],
 [/^Check-in saved · (\d) more moons? for tonight's star$/,"チェックインを保存しました · あと$1つで今夜の星","Check-in salvo · mais $1 lua(s) para a estrela de hoje"]
 ]);
+addT([["Step 1 of 2", "ステップ 1/2", "Passo 1 de 2"], ["Add Orbit to your Home Screen first.", "まずOrbitをホーム画面に追加してください。", "Primeiro, adicione o Orbit à Tela de Início."], ["On iPhone, the Home Screen app saves its own data. Sign up there, not in Safari, so you only do it once.", "iPhoneでは、ホーム画面のアプリはデータを別に保存します。Safariではなくホーム画面のアプリで登録すれば、一度で済みます。", "No iPhone, o app da Tela de Início guarda os próprios dados. Cadastre-se nele, e não no Safari, para fazer isso só uma vez."], ["Sign up in the Home Screen app. You only do it once.", "ホーム画面のアプリで登録してください。登録は一度だけです。", "Cadastre-se no app da Tela de Início. Você só faz isso uma vez."], ["Continue in Safari instead", "Safariで続ける", "Continuar no Safari"], ["If you sign up in Safari, adding it to the Home Screen later means signing up again.", "Safariで登録すると、あとでホーム画面に追加したときに再登録が必要になります。", "Se você se cadastrar no Safari, ao adicionar à Tela de Início depois terá que se cadastrar de novo."]]);
 addT([["No allergens listed","アレルゲンなし","Nenhum alergênico informado"],["15-second check-in","15秒チェックイン","Check-in de 15 segundos"],["Any meal or snack logged","食事か間食を1つ記録","Qualquer refeição ou lanche registrado"],["Reach your daily ounces","1日の目標量に到達","Atingir sua meta diária"],["Log what you did to recover","回復のためにしたことを記録","Registre o que você fez para se recuperar"],["Tap if you slept 7+ hours","7時間以上眠れたらタップ","Toque se dormiu 7+ horas"],
 ["Personalize your path","あなたのパスをカスタマイズ","Personalize sua trilha"],["optional","任意","opcional"],["stays on this phone","このスマホに保存","fica neste celular"],["Used only to pick lessons. Nothing is sent anywhere.","レッスン選びにのみ使用。どこにも送信されません。","Usado só para escolher aulas. Nada é enviado."],["Units for the sweat test","発汗テストの単位","Unidades do teste de suor"],["What do you want to work on?","取り組みたいことは?","No que você quer trabalhar?"],
 ["Performance & power","パフォーマンス・パワー","Desempenho e potência"],["Build strength","筋力アップ","Ganhar força"],["Iron & energy","鉄・エネルギー","Ferro e energia"],["Bone health","骨の健康","Saúde óssea"],["Game-day stomach","試合日の胃腸","Estômago no dia de jogo"],["Plant-based","植物性中心","Base vegetal"],["Your cycle","あなたの月経周期","Seu ciclo"],["Regular periods","規則的","Menstruação regular"],["Irregular","不規則","Irregular"],["No period 3+ months","3か月以上来ていない","Sem menstruação há 3+ meses"],["On hormonal contraception","ホルモン避妊薬を使用中","Uso contraceptivo hormonal"],["Prefer not to say","答えたくない","Prefiro não dizer"],["Not applicable","該当なし","Não se aplica"],["Planning a pregnancy","妊娠を計画中","Planejando gravidez"],["Pregnant","妊娠中","Grávida"],["Postpartum","産後","Pós-parto"],["Breastfeeding","授乳中","Amamentando"],["Build my path","パスを作る","Montar minha trilha"]]);
@@ -2782,7 +2783,20 @@ function oasFormHTML(p){if(p.oasOn==null)p.oasOn=p.oas?"on":"off";
    <div id="oas-wrap" class="stack" style="gap:12px" ${p.oasOn==="on"?"":"hidden"}><p class="stamp">Tap to match your own list. Anything not selected is treated as cooked-only.</p>
     ${grp("Fruit you can eat raw","oasFruit",OAS_FRUIT)}${grp("Vegetables you can eat raw","oasVeg",OAS_VEG)}${grp("Never, raw or cooked","oasNever",OAS_NEVER)}${grp("Milks you avoid","oasMilk",OAS_MILK)}
     <p class="stamp">Saved only on this phone. Bring your allergist's action plan to Emma.</p></div></div>`}
+function installFirst(){return !profile&&!draft.editing&&!IN_CLAUDE&&!isStandalone()&&devicePlatform().startsWith("ios")&&!store.get("browserok",false)}
+function vInstallFirst(){
+  const plat=devicePlatform();
+  return `<div class="view">
+   <div class="hero"><div class="hero-top">${PATCH}<span class="eyebrow">Step 1 of 2</span></div><p class="wordmark">Orbit</p><p class="wordmark-sub">Performance</p><p class="hello">Add Orbit to your Home Screen first.</p><p style="margin-top:6px;opacity:.88">On iPhone, the Home Screen app saves its own data. Sign up there, not in Safari, so you only do it once.</p><div class="grain"></div><div class="horizon"></div></div>
+   <div class="card stack ins-first">
+    <ol class="ins-steps">${installSteps(plat).map((t,i)=>`<li><span class="n">${i+1}</span><span>${t}</span></li>`).join("")}<li><span class="n">4</span><span>Sign up in the Home Screen app. You only do it once.</span></li></ol>
+   </div>
+   <button class="linkbtn" data-browserok="1" style="align-self:center">Continue in Safari instead</button>
+   <p class="muted" style="text-align:center;font-size:12px">If you sign up in Safari, adding it to the Home Screen later means signing up again.</p>
+  </div>`}
+addEventListener("click",e=>{if(e.target.closest("[data-browserok]")){store.set("browserok",true);render();scrollTo(0,0)}});
 function vOnboard(){
+  if(installFirst())return vInstallFirst();
   const p=draft;p.allergies=p.allergies||[];
   return `<div class="view">
    <div class="hero"><div class="hero-top">${PATCH}<span class="eyebrow">Athlete setup</span></div><p class="wordmark">Orbit</p><p class="wordmark-sub">Performance</p><p class="hello">${p.editing?"Update your profile.":"Welcome to the Orbit. Takes about a minute."}</p><p class="muted" style="margin-top:6px">Your answers flag allergens across the app.</p><div class="grain"></div><div class="horizon"></div></div>
@@ -3495,13 +3509,15 @@ function maybeInstall(){
   if(document.querySelector(".wa,.ins-back")){setTimeout(maybeInstall,900);return}
   showInstall(plat);
 }
-function showInstall(plat){
+function installSteps(plat){
   const share='<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   const plus='<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
   const dots='<svg class="glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-  const steps=plat==="ios-safari"?[`Tap ${share} Share`,`Tap ${plus} <b>Add to Home Screen</b>`,`Tap <b>Add</b>, then open from the icon`]
+    return plat==="ios-safari"?[`Tap ${share} Share`,`Tap ${plus} <b>Add to Home Screen</b>`,`Tap <b>Add</b>, then open from the icon`]
    :plat==="ios-other"?[`Open this link in <b>Safari</b>, tap ${share} Share`,`Tap ${plus} <b>Add to Home Screen</b>`,`Tap <b>Add</b>, then open from the icon`]
-   :[`Tap ${dots} in Chrome`,`Tap <b>Install app</b>`,`Open from the icon`];
+   :[`Tap ${dots} in Chrome`,`Tap <b>Install app</b>`,`Open from the icon`];}
+function showInstall(plat){
+const steps=installSteps(plat);
   const icon=(document.querySelector('link[rel="apple-touch-icon"]')||{}).href||"";
   const el=document.createElement("div");el.className="ins-back";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","ins-h");
   el.innerHTML=`<div class="ins"><div class="ins-top">${icon?`<img src="${icon}" alt="">`:""}<div class="stack" style="gap:4px"><h3 id="ins-h">Add to Home Screen</h3></div></div>
