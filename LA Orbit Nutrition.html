@@ -1674,7 +1674,7 @@ function spark(vals){const V=vals.filter(v=>v!=null);if(V.length<2)return "";con
 const fmtW=w=>(+w%1?(+w).toFixed(1):String(+w));
 function exCard(x,i){const k=liftKey(x.n),t=isoToday(),today=(LIFTLOG[k]||[]).filter(e=>e.d===t).map(e=>({...e,w:convW(e)})),H=liftHistory(k).filter(h=>h.d<t),last=H[H.length-1];
   const firstRep=(x.reps.match(/\d+/)||[""])[0];
-  return `<div class="lift" id="lift-${i}"><div class="lift-top"><span class="lord">${esc(x.o||"·")}</span><div class="stack" style="gap:2px;min-width:0;flex:1"><b>${esc(x.n)}</b>
+  return `<div class="lift" id="lift-${i}"><div class="lift-top"><span class="lord">${esc(x.o||"·")}</span><div class="stack" style="gap:2px;min-width:0;flex:1"><b style="white-space:pre-line">${esc(x.n)}</b>
     <span class="stamp">${esc([repScheme(x.reps)?fmtDose(x.sets,x.reps).dose:(x.sets&&x.reps?`${x.sets} × ${x.reps}`:x.sets||x.reps),x.int,x.rest?`rest ${x.rest}`:""].filter(Boolean).join(" · "))}</span></div></div>${schemeHTML(repScheme(x.reps))}
     ${x.cue?`<p class="muted" style="font-size:.86rem">${esc(x.cue)}</p>`:""}
     ${x.video?`<a class="linkbtn" href="${esc(x.video)}" target="_blank" rel="noopener">Watch demo ›</a>`:""}
