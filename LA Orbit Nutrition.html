@@ -165,7 +165,7 @@ label.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color
 #app[data-tab="fuel"] .plan .p-head::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:10px;background:radial-gradient(circle at 6px 0,var(--paper) 4px,transparent 4.5px) 0 0/12px 10px repeat-x}
 .step .tstamp{position:absolute;right:2px;top:8px;transform:rotate(-9deg);border:2px solid var(--ok);color:var(--ok);font:800 .6rem var(--mono);letter-spacing:.16em;padding:3px 7px;border-radius:6px;text-transform:uppercase;opacity:.9;pointer-events:none}
 #app[data-tab="at"] .view>div:first-child h1{display:inline-block;color:#0B132B;padding:2px 14px 0;transform:rotate(-1.2deg);background:repeating-linear-gradient(100deg,rgb(0 0 0 / .035) 0 2px,transparent 2px 6px),linear-gradient(#F6F1E7,#EDE5D6);clip-path:polygon(0 8%,3% 0,6% 9%,9% 1%,12% 8%,100% 4%,97% 50%,100% 96%,94% 100%,90% 92%,6% 100%,3% 92%,0 100%,2% 50%);box-shadow:0 2px 0 rgb(0 0 0 / .06)}
-#app[data-tab="sc"] .lift{box-shadow:inset 5px 0 0 var(--plate,#D7263D)}
+#app[data-tab="sc"] .lift{box-shadow:inset 5px 0 0 var(--plate,#D7263D);padding-left:14px}
 #app[data-tab="sc"] .lift:nth-of-type(4n+2){--plate:#2F6FDE}#app[data-tab="sc"] .lift:nth-of-type(4n+3){--plate:#F2C230}#app[data-tab="sc"] .lift:nth-of-type(4n+4){--plate:#2BA84A}
 #app[data-tab="sc"] .view>div:first-child h1{text-shadow:0 0 1px rgb(255 255 255 / .5),1px 1px 0 rgb(255 255 255 / .12),-1px 0 2px rgb(255 255 255 / .18)}
 #app[data-tab="learn"] .rcard[data-lesson]{position:relative;padding-left:26px;padding-right:26px;background-image:radial-gradient(circle,color-mix(in srgb,var(--fg) 22%,transparent) 2.2px,transparent 2.6px),radial-gradient(circle,color-mix(in srgb,var(--fg) 22%,transparent) 2.2px,transparent 2.6px);background-size:10px 12px,10px 12px;background-position:4px 3px,calc(100% - 4px) 3px;background-repeat:repeat-y,repeat-y}
@@ -1637,7 +1637,7 @@ function featClick(b){const ds=b.dataset;
 /* ===== Weight room: strength & conditioning from the sheet's Lifts tab; athletes log sets and track progress ===== */
 function liftRows(text){const R=parseCSV(text);if(R.length<2)return [];const H=R[0].map(h=>h.trim().toLowerCase());
   const col=n=>H.findIndex(h=>h===n||h.startsWith(n)),g=(r,i)=>i<0?"":(r[i]||"").trim();
-  const iS=col("session"),iF=col("for"),iB=col("block"),iO=col("order"),iE=col("exercise"),iSe=col("sets"),iR=col("reps"),iI=col("intensity"),iRe=col("rest"),iC=col("cue"),iV=col("video"),iT=col("track"),iSh=col("show");
+  const iS=[col("session"),col("day"),col("lift")].find(i=>i>=0)??-1,iF=col("for"),iB=col("block"),iO=col("order"),iE=col("exercise"),iSe=col("sets"),iR=col("reps"),iI=col("intensity"),iRe=col("rest"),iC=col("cue"),iV=col("video"),iT=col("track"),iSh=col("show");
   if(iS<0||iE<0)return null;
   return R.slice(1).map(r=>{const v=g(r,iV),s=g(r,iS);return {s,who:g(r,iF),block:g(r,iB),o:g(r,iO),n:g(r,iE),sets:g(r,iSe),reps:g(r,iR),int:g(r,iI),rest:g(r,iRe),cue:g(r,iC),video:/^https:\/\//i.test(v)?v:"",track:g(r,iT)?g(r,iT).toLowerCase()==="yes":!/condition/i.test(s),show:g(r,iSh).toLowerCase()}}).filter(x=>x.s&&x.n&&x.show!=="no")}
 const isCond=s=>/condition/i.test(s);
