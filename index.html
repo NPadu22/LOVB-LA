@@ -458,6 +458,7 @@ nav.tabs button[aria-current="page"] svg{color:var(--accent-text);transform:tran
 .lift-top{display:flex;gap:12px;align-items:flex-start}
 .lord{flex:none;min-width:30px;height:24px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font:700 .72rem var(--mono);background:var(--surface-2);color:var(--accent)}
 .lift-log{display:flex;gap:8px;align-items:center}
+.lastlift{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}.lastsets{display:flex;flex-wrap:wrap;gap:5px}.lastsets span{font:600 .74rem var(--mono);padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--fg)}
 .lift-log label{flex:1;min-width:0}.lift-log label:nth-of-type(2){flex:0 0 64px}
 .lift-log input{padding:9px 10px;font-size:16px;text-align:center}
 .lprog{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -511,6 +512,15 @@ nav.tabs button[aria-current="page"] svg{color:var(--accent-text);transform:tran
 .repset i{font:600 .58rem var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
 .lift .repset span{color:var(--accent-text,#FF8A4C);background:rgb(255 94 26 / .12)}
 .pdays{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 4px}
+.pweek{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 0 2px}
+.pwd{display:grid;justify-items:center;gap:3px;width:30px}.pwd i{font:700 .62rem var(--mono);font-style:normal;opacity:.6}
+.pwd b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed color-mix(in srgb,var(--fg) 25%,transparent);font:800 .8rem var(--mono)}
+.pwd.today i{opacity:1;color:var(--accent-text,var(--accent))}.pwd.today b{border-style:solid;border-color:var(--accent)}
+.pwd.part b{border-style:solid;border-color:var(--accent);color:var(--accent-text,var(--accent))}
+.pwd.done b{border:0;background:var(--accent);color:#fff}
+.ptally{display:flex;align-items:center;gap:6px;margin-left:auto;font:600 .74rem var(--mono)}.ptally b{font-size:1rem}
+.tally{display:flex;gap:6px}.tgrp{position:relative;display:flex;gap:3px;height:16px}.tgrp i{width:2.5px;background:currentColor;border-radius:2px}
+.tgrp.five::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2.5px;background:currentColor;border-radius:2px;transform:rotate(-24deg)}
 .pdays button{font:700 .74rem var(--mono);letter-spacing:.04em;padding:7px 11px;border-radius:999px;border:1.5px solid rgb(11 19 43 / .18);background:transparent;color:var(--ink);cursor:pointer}
 .pdays button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pdays button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1F9D63;margin-left:6px;vertical-align:1px}
@@ -1221,6 +1231,7 @@ addR([
 [/^Recover well\. Next ball\.$/,"しっかり回復。次の1本へ。","Recupere bem. Próxima bola."],[/^Match tomorrow (vs|at) (.+)\. Fuel up tonight\.$/,"明日は$2戦。今夜しっかり食べよう。","Jogo amanhã contra $2. Abasteça hoje à noite."],
 [/^Check-in saved · (\d) more moons? for tonight's star$/,"チェックインを保存しました · あと$1つで今夜の星","Check-in salvo · mais $1 lua(s) para a estrela de hoje"]
 ]);
+addT([["Last time", "前回", "Última vez"], ["day this week", "日 (今週)", "dia nesta semana"], ["days this week", "日 (今週)", "dias nesta semana"]]);
 addT([["Step 1 of 2", "ステップ 1/2", "Passo 1 de 2"], ["Add Orbit to your Home Screen first.", "まずOrbitをホーム画面に追加してください。", "Primeiro, adicione o Orbit à Tela de Início."], ["On iPhone, the Home Screen app saves its own data. Sign up there, not in Safari, so you only do it once.", "iPhoneでは、ホーム画面のアプリはデータを別に保存します。Safariではなくホーム画面のアプリで登録すれば、一度で済みます。", "No iPhone, o app da Tela de Início guarda os próprios dados. Cadastre-se nele, e não no Safari, para fazer isso só uma vez."], ["Sign up in the Home Screen app. You only do it once.", "ホーム画面のアプリで登録してください。登録は一度だけです。", "Cadastre-se no app da Tela de Início. Você só faz isso uma vez."], ["Continue in Safari instead", "Safariで続ける", "Continuar no Safari"], ["If you sign up in Safari, adding it to the Home Screen later means signing up again.", "Safariで登録すると、あとでホーム画面に追加したときに再登録が必要になります。", "Se você se cadastrar no Safari, ao adicionar à Tela de Início depois terá que se cadastrar de novo."]]);
 addT([["No allergens listed","アレルゲンなし","Nenhum alergênico informado"],["15-second check-in","15秒チェックイン","Check-in de 15 segundos"],["Any meal or snack logged","食事か間食を1つ記録","Qualquer refeição ou lanche registrado"],["Reach your daily ounces","1日の目標量に到達","Atingir sua meta diária"],["Log what you did to recover","回復のためにしたことを記録","Registre o que você fez para se recuperar"],["Tap if you slept 7+ hours","7時間以上眠れたらタップ","Toque se dormiu 7+ horas"],
 ["Personalize your path","あなたのパスをカスタマイズ","Personalize sua trilha"],["optional","任意","opcional"],["stays on this phone","このスマホに保存","fica neste celular"],["Used only to pick lessons. Nothing is sent anywhere.","レッスン選びにのみ使用。どこにも送信されません。","Usado só para escolher aulas. Nada é enviado."],["Units for the sweat test","発汗テストの単位","Unidades do teste de suor"],["What do you want to work on?","取り組みたいことは?","No que você quer trabalhar?"],
@@ -1684,9 +1695,9 @@ function exCard(x,i){const k=liftKey(x.n),t=isoToday(),today=(LIFTLOG[k]||[]).fi
     <span class="stamp">${esc([repScheme(x.reps)?fmtDose(x.sets,x.reps).dose:(x.sets&&x.reps?`${x.sets} × ${x.reps}`:x.sets||x.reps),x.int,x.rest?`rest ${x.rest}`:""].filter(Boolean).join(" · "))}</span></div></div>${schemeHTML(repScheme(x.reps))}
     ${x.cue?`<p class="muted" style="font-size:.86rem">${esc(x.cue)}</p>`:""}
     ${x.video?`<a class="linkbtn" href="${esc(x.video)}" target="_blank" rel="noopener">Watch demo ›</a>`:""}
-    ${x.track?`${last?`<p class="stamp">Last time: ${fmtW(last.top.w)} ${SCUNIT} × ${last.top.r} · ${fmtDate(last.d)}</p>`:""}
+    ${x.track?`${last?`<p class="lastlift"><span class="stamp">Last time</span><span class="stamp">${esc(fmtDate(last.d))}</span><span class="lastsets">${last.sets.map(e=>`<span>${fmtW(e.w)} × ${e.r}</span>`).join("")}</span></p>`:""}
      ${today.length?`<div class="row" style="flex-wrap:wrap;gap:6px">${today.map(e=>`<button type="button" class="chip ${isPR(k,e.id)?"accent":""}" data-liftdel="${k}|${e.id}" aria-label="Remove set ${fmtW(e.w)} by ${e.r}">${isPR(k,e.id)?"PR · ":""}${fmtW(e.w)} × ${e.r} ×</button>`).join("")}</div>`:""}
-     <div class="lift-log"><label><span class="sr">Weight</span><input inputmode="decimal" id="lw-${i}" placeholder="${last?fmtW(last.top.w):SCUNIT}" aria-label="Weight in ${SCUNIT}"></label><span class="stamp">${SCUNIT} ×</span><label><span class="sr">Reps</span><input inputmode="numeric" id="lr-${i}" value="${firstRep}" aria-label="Reps"></label><button class="btn sm" data-liftlog="${i}" data-k="${k}">Log set</button></div>`:(()=>{const dk=k+"|"+x.s,on=(LIFTDONE[t]||[]).includes(dk);return `<button class="btn sm ${on?"":"ghost"}" style="align-self:flex-start" data-liftdone="${esc(dk)}" data-ex="${esc(x.n)}" aria-pressed="${on}">${on?"Done ✓":"Mark done"}</button>`})()}
+     <div class="lift-log"><label><span class="sr">Weight</span><input inputmode="decimal" id="lw-${i}" value="${today.length?fmtW(today[today.length-1].w):last?fmtW(last.top.w):""}" placeholder="${SCUNIT}" aria-label="Weight in ${SCUNIT}"></label><span class="stamp">${SCUNIT} ×</span><label><span class="sr">Reps</span><input inputmode="numeric" id="lr-${i}" value="${firstRep}" aria-label="Reps"></label><button class="btn sm" data-liftlog="${i}" data-k="${k}">Log set</button></div>`:(()=>{const dk=k+"|"+x.s,on=(LIFTDONE[t]||[]).includes(dk);return `<button class="btn sm ${on?"":"ghost"}" style="align-self:flex-start" data-liftdone="${esc(dk)}" data-ex="${esc(x.n)}" aria-pressed="${on}">${on?"Done ✓":"Mark done"}</button>`})()}
   </div>`}
 function vSC(){const S=scSessions(),t=isoToday(),wd=weekDone(),R=scRows();
   const lifts=S.filter(s=>!isCond(s)),conds=S.filter(isCond);
@@ -2376,6 +2387,9 @@ function remCalendar(r){
   a.href=url;a.download=(r.title.replace(/[^a-z0-9]+/gi,"-").toLowerCase()||"reminder")+".ics";document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Open the file to add it to your calendar");
 }
+function rehabSend(key,iso,P){const [pid,i]=key.split(":");const pg=(allPrograms()||[]).find(p=>p.id===pid);if(!pg||!pg.ex[+i])return;const day=pg.ex[+i].day;
+  const I=pg.ex.map((x,j)=>j).filter(j=>pg.ex[j].day===day),done=I.filter(j=>P.includes(pid+":"+j)).length;
+  staffSend({t:"rehab",date:iso,program:pg.name,day:day||"",done,total:I.length,complete:done===I.length?"Yes":""})}
 function progDone(pid,i){return (jGet(isoToday()).prehab||[]).includes(pid+":"+i)}
 function todayRemCard(){const L=remToday().sort((a,b)=>remNext(a)-remNext(b));if(!L.length)return "";
   return `<section><div class="sec-head"><h2>Today's reminders</h2><button class="linkbtn" data-tab="at">Training room</button></div><div class="card" style="padding-block:2px">${L.map(r=>`<div class="item"><div class="meal-top"><b>${esc(r.title)}</b><span class="nums">${clock(+r.time.split(":")[0]*60+ +r.time.split(":")[1])}</span></div>${r.note?`<p class="muted" style="font-size:.86rem">${esc(r.note)}</p>`:""}</div>`).join("")}</div></section>`}
@@ -2400,7 +2414,7 @@ function atClick(b){
   if(ds.remcal){const r=REMS.find(x=>x.id===ds.remcal);if(r)remCalendar(r);return true}
   if(ds.remdel){REMS=REMS.filter(x=>x.id!==ds.remdel);store.set("rems",REMS);render();toast("Reminder deleted");return true}
   if(ds.progday!==undefined){progDaySel[ds.progday]=ds.day;render();return true}
-  if(ds.prog){const t=isoToday(),d=jGet(t);d.prehab=d.prehab||[];d.prehab=d.prehab.includes(ds.prog)?d.prehab.filter(x=>x!==ds.prog):[...d.prehab,ds.prog];if(jPut(t,d)){render();if(d.prehab.includes(ds.prog))logStamp("Logged")}return true}
+  if(ds.prog){const t=isoToday(),d=jGet(t);d.prehab=d.prehab||[];d.prehab=d.prehab.includes(ds.prog)?d.prehab.filter(x=>x!==ds.prog):[...d.prehab,ds.prog];if(jPut(t,d)){render();if(d.prehab.includes(ds.prog))logStamp("Logged");try{rehabSend(ds.prog,t,d.prehab)}catch(e){}}return true}
   return false;
 }
 function remSync(){if(!remDraft)return;const g=id=>document.getElementById(id);["title","date","time","note"].forEach(k=>{if(g("rem-"+k))remDraft[k]=g("rem-"+k).value})}
@@ -2536,6 +2550,15 @@ let progDaySel={};
 function progDays(pg){const D=[];pg.ex.forEach(x=>{if(!D.includes(x.day))D.push(x.day)});return D}
 function progCurDay(pg){const D=progDays(pg);if(D.length<2)return D[0]||"";if(D.includes(progDaySel[pg.id]))return progDaySel[pg.id];
   const wd=WEEKDAYS[new Date().getDay()];const m=D.find(d=>d.toLowerCase().startsWith(wd));return m!==undefined?m:D[0]}
+/* Rehab week: a day counts once every exercise for one program day was marked done that date. Resets each Monday. */
+function progDayState(pg,iso){const P=jGet(iso).prehab||[];const mine=pg.ex.map((x,i)=>i).filter(i=>P.includes(pg.id+":"+i));if(!mine.length)return "";
+  return progDays(pg).some(d=>{const I=pg.ex.map((x,i)=>i).filter(i=>pg.ex[i].day===d);return I.length&&I.every(i=>P.includes(pg.id+":"+i))})?"done":"part"}
+function tallyHTML(n){let h="";for(let g=0;g<Math.ceil(n/5);g++){const c=Math.min(5,n-g*5);h+=`<span class="tgrp${c===5?" five":""}">${"<i></i>".repeat(Math.min(c,4))}</span>`}return h}
+function progWeekHTML(pg){const t=isoToday(),ws=weekStart(t),days=[...Array(7)].map((_,j)=>jShift(ws,j));
+  const st=days.map(d=>d>t?"":progDayState(pg,d)),n=st.filter(x=>x==="done").length;
+  const L=d=>new Date(d+"T12:00:00").toLocaleDateString(LOCALE(),{weekday:"narrow"});
+  return `<div class="pweek" role="group" aria-label="${tr("This week")}: ${n}/7">${days.map((d,j)=>`<span class="pwd ${st[j]} ${d===t?"today":""}" title="${esc(fmtDate(d))}"><i>${esc(L(d))}</i><b>${st[j]==="done"?"✓":st[j]==="part"?"½":""}</b></span>`).join("")}
+    <span class="ptally"><span class="tally" aria-hidden="true">${tallyHTML(n)}</span><b>${n}</b> ${n===1?tr("day this week"):tr("days this week")}</span></div>`}
 function progCard(pg){const D=progDays(pg),cur=progCurDay(pg);
   const idx=pg.ex.map((x,i)=>i).filter(i=>pg.ex[i].day===cur);
   const done=idx.filter(i=>progDone(pg.id,i)).length;
@@ -2545,6 +2568,7 @@ function progCard(pg){const D=progDays(pg),cur=progCurDay(pg);
   const exHTML=i=>{const x=pg.ex[i],on=progDone(pg.id,i);return `<div class="ex"><b>${esc(x.n)}</b><span class="dose">${esc(x.dose||"")}</span>${schemeHTML(x.scheme)}${x.cue?`<p>${esc(x.cue)}</p>`:""}${x.video?`<a class="linkbtn" style="grid-column:1/-1;justify-self:start" href="${esc(x.video)}" target="_blank" rel="noopener">Watch demo ›</a>`:""}<button class="btn sm progdone ${on?"":"ghost"}" style="grid-column:1/-1;justify-self:start" data-prog="${pg.id}:${i}" aria-pressed="${on}">${on?"Done today ✓":"Mark done"}</button></div>`};
   return `<div class="plan">${planHead(esc(pg.name),`${done}/${idx.length} TODAY`)}
     ${pg.who||pg.when?`<div class="step"><span class="eyebrow">${esc([progWho(pg),pg.when].filter(Boolean).join(" · "))}</span>${pg.note?`<p>${esc(pg.note)}</p>`:""}</div>`:""}
+    ${progWeekHTML(pg)}
     ${D.length>1?`<div class="pdays" role="group" aria-label="Program day">${D.map(d=>`<button type="button" data-progday="${esc(pg.id)}" data-day="${esc(d)}" aria-pressed="${d===cur}">${esc(d||"Other")}${dayDone(d)?'<span class="dot" aria-label="done today"></span>':""}</button>`).join("")}</div>`:""}
     ${phases.map(ph=>`${ph||phases.length>1?`<div class="pphase" data-ph="${esc((ph||"Anytime").toLowerCase().replace(/[^a-z]/g,""))}">${esc(ph||"Anytime")}</div>`:""}${idx.filter(i=>pg.ex[i].phase===ph).map(exHTML).join("")}`).join("")}</div>`}
 function allPrograms(){return CONFIG.programsSheetCSV&&SHEET.prog?SHEET.prog.rows:AT_PROGRAMS}

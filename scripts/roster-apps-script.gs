@@ -20,7 +20,8 @@ const STAFF_TABS = {
   Conditioning: ['Date', 'Code', 'Name', 'Position', 'Session', 'RPE (1-10)', 'Minutes', 'Load (RPE x min)', 'Logged', 'Key'],
   Nutrition: ['Date', 'Code', 'Name', 'Position', 'Meal', 'Time', 'What they ate', 'From meal plan', 'Logged', 'Entry ID'],
   Hydration: ['Date', 'Code', 'Name', 'Position', 'Bottles', 'Bottle (oz)', 'Total (oz)', 'Goal (oz)', 'Updated', 'Key'],
-  Questions: ['Date', 'Code', 'Name', 'Position', 'Question', 'Asked', 'Key']
+  Questions: ['Date', 'Code', 'Name', 'Position', 'Question', 'Asked', 'Key'],
+  Rehab: ['Date', 'Code', 'Name', 'Position', 'Program', 'Day', 'Done', 'Exercises', 'Complete', 'Updated', 'Key']
 };
 
 function doPost(e) {
@@ -59,6 +60,10 @@ function doPost(e) {
     } else if (t === 'ask') {
       const row = [date].concat(who, [clean(d.q, 500), now, id + '|' + clean(d.key, 20)]);
       upsert(tab(ss, 'Questions'), row, 6);
+    } else if (t === 'rehab') {
+      const prog = clean(d.program, 60), day = clean(d.day, 30);
+      const row = [date].concat(who, [prog, day, num(d.done), num(d.total), clean(d.complete, 3), now, id + '|' + date + '|' + prog + '|' + day]);
+      upsert(tab(ss, 'Rehab'), row, 10);
     } else if (t === 'water') {
       const row = [date].concat(who, [num(d.bottles), num(d.size), num(d.oz), num(d.goal), now, id + '|' + date]);
       upsert(tab(ss, 'Hydration'), row, 9);
@@ -76,15 +81,25 @@ function roster(d, id) {
   const sh = SpreadsheetApp.getActive().getSheetByName(ROSTER_TAB);
   const now = new Date();
   const vals = sh.getDataRange().getValues();
-  for (let i = 1; i < vals.length; i++) {
-    if (String(vals[i][8]) === id) {
-      sh.getRange(i + 1, 1, 1, 6).setValues([row]);
-      sh.getRange(i + 1, 8).setValue(now);
-      return reply({ ok: true, updated: true });
+  // One row per person: match this phone's ID first, then the same code + first + last name
+  // (a new phone, Safari vs the Home Screen app, or cleared data all give a new device ID).
+  const person = r => [r[0], r[1], r[2]].map(x => String(x).trim().toLowerCase()).join('|');
+  const me = person(row);
+  let hit = -1;
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][8]) === id) { hit = i; break; }
+  if (hit < 0) for (let i = 1; i < vals.length; i++) if (person(vals[i]) === me) { hit = i; break; }
+  if (hit < 0) { sh.appendRow(row.concat([now, now, id])); return reply({ ok: true }); }
+  // Keep the earliest sign-up date, then remove any other rows for the same person.
+  let signed = vals[hit][6];
+  for (let i = vals.length - 1; i >= 1; i--) {
+    if (i !== hit && person(vals[i]) === me) {
+      if (vals[i][6] && (!signed || vals[i][6] < signed)) signed = vals[i][6];
+      sh.deleteRow(i + 1);
+      if (i < hit) hit--;
     }
   }
-  sh.appendRow(row.concat([now, now, id]));
-  return reply({ ok: true });
+  sh.getRange(hit + 1, 1, 1, 9).setValues([row.concat([signed || now, now, id])]);
+  return reply({ ok: true, updated: true });
 }
 
 // Accepts either the bare ID or a full Google Sheets link.
