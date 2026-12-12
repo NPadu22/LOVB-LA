@@ -166,7 +166,8 @@ label.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color
 .step .tstamp{position:absolute;right:2px;top:8px;transform:rotate(-9deg);border:2px solid var(--ok);color:var(--ok);font:800 .6rem var(--mono);letter-spacing:.16em;padding:3px 7px;border-radius:6px;text-transform:uppercase;opacity:.9;pointer-events:none}
 #app[data-tab="at"] .view>div:first-child h1{display:inline-block;color:#0B132B;padding:2px 14px 0;transform:rotate(-1.2deg);background:repeating-linear-gradient(100deg,rgb(0 0 0 / .035) 0 2px,transparent 2px 6px),linear-gradient(#F6F1E7,#EDE5D6);clip-path:polygon(0 8%,3% 0,6% 9%,9% 1%,12% 8%,100% 4%,97% 50%,100% 96%,94% 100%,90% 92%,6% 100%,3% 92%,0 100%,2% 50%);box-shadow:0 2px 0 rgb(0 0 0 / .06)}
 #app[data-tab="sc"] .lift{box-shadow:inset 5px 0 0 var(--plate,#D7263D);padding-left:14px}
-#app[data-tab="sc"] .lift:nth-of-type(4n+2){--plate:#2F6FDE}#app[data-tab="sc"] .lift:nth-of-type(4n+3){--plate:#F2C230}#app[data-tab="sc"] .lift:nth-of-type(4n+4){--plate:#2BA84A}
+#app[data-tab="sc"] .lift:not(.glast){border-bottom-color:transparent;padding-bottom:6px}#app[data-tab="sc"] .lift:not(.gfirst){padding-top:6px}
+#app[data-tab="sc"] .card.lifts{gap:0}#app[data-tab="sc"] .lift.gfirst:not(:first-child){margin-top:14px}#app[data-tab="sc"] .lift .lord{box-shadow:inset 0 0 0 1.5px var(--plate)}
 #app[data-tab="sc"] .view>div:first-child h1{text-shadow:0 0 1px rgb(255 255 255 / .5),1px 1px 0 rgb(255 255 255 / .12),-1px 0 2px rgb(255 255 255 / .18)}
 #app[data-tab="learn"] .rcard[data-lesson]{position:relative;padding-left:26px;padding-right:26px;background-image:radial-gradient(circle,color-mix(in srgb,var(--fg) 22%,transparent) 2.2px,transparent 2.6px),radial-gradient(circle,color-mix(in srgb,var(--fg) 22%,transparent) 2.2px,transparent 2.6px);background-size:10px 12px,10px 12px;background-position:4px 3px,calc(100% - 4px) 3px;background-repeat:repeat-y,repeat-y}
 .nowshow{display:inline-block;background:var(--accent);color:var(--on-accent);padding:2px 6px;border-radius:4px;margin-right:4px;letter-spacing:.12em}
@@ -1672,9 +1673,14 @@ function spark(vals){const V=vals.filter(v=>v!=null);if(V.length<2)return "";con
   const pts=vals.map((v,i)=>v==null?null:[(i/(n-1))*(W-8)+4,H-6-((v-min)/((max-min)||1))*(H-12)]).filter(Boolean);
   return `<svg class="lspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--accent)"/>`).join("")}</svg>`}
 const fmtW=w=>(+w%1?(+w).toFixed(1):String(+w));
-function exCard(x,i){const k=liftKey(x.n),t=isoToday(),today=(LIFTLOG[k]||[]).filter(e=>e.d===t).map(e=>({...e,w:convW(e)})),H=liftHistory(k).filter(h=>h.d<t),last=H[H.length-1];
+/* Blocks: A1/A2/A3 share a colour (weight-plate colours, in order of appearance); ACTV, W-UP etc. are their own block */
+const BLOCKC=["#D7263D","#2F6FDE","#F2C230","#2BA84A","#8A94A3","#7B5CD6","#E07A1F"];
+function liftBlock(o){const t=String(o||"").trim(),m=t.match(/^([A-Za-z]+)\s*\d+[a-z]?$/);return (m?m[1]:t||"·").toUpperCase()}
+function liftGroups(rows){const B=rows.map(x=>liftBlock(x.o)),seen=[];
+  return B.map((b,i)=>{if(!seen.includes(b))seen.push(b);return {c:BLOCKC[seen.indexOf(b)%BLOCKC.length],first:i===0||B[i-1]!==b,last:i===B.length-1||B[i+1]!==b}})}
+function exCard(x,i,g){g=g||{c:BLOCKC[0],first:true,last:true};const k=liftKey(x.n),t=isoToday(),today=(LIFTLOG[k]||[]).filter(e=>e.d===t).map(e=>({...e,w:convW(e)})),H=liftHistory(k).filter(h=>h.d<t),last=H[H.length-1];
   const firstRep=(x.reps.match(/\d+/)||[""])[0];
-  return `<div class="lift" id="lift-${i}"><div class="lift-top"><span class="lord">${esc(x.o||"·")}</span><div class="stack" style="gap:2px;min-width:0;flex:1"><b style="white-space:pre-line">${esc(x.n)}</b>
+  return `<div class="lift${g.first?" gfirst":""}${g.last?" glast":""}" id="lift-${i}" style="--plate:${g.c}"><div class="lift-top"><span class="lord">${esc(x.o||"·")}</span><div class="stack" style="gap:2px;min-width:0;flex:1"><b style="white-space:pre-line">${esc(x.n)}</b>
     <span class="stamp">${esc([repScheme(x.reps)?fmtDose(x.sets,x.reps).dose:(x.sets&&x.reps?`${x.sets} × ${x.reps}`:x.sets||x.reps),x.int,x.rest?`rest ${x.rest}`:""].filter(Boolean).join(" · "))}</span></div></div>${schemeHTML(repScheme(x.reps))}
     ${x.cue?`<p class="muted" style="font-size:.86rem">${esc(x.cue)}</p>`:""}
     ${x.video?`<a class="linkbtn" href="${esc(x.video)}" target="_blank" rel="noopener">Watch demo ›</a>`:""}
@@ -1694,7 +1700,7 @@ function vSC(){const S=scSessions(),t=isoToday(),wd=weekDone(),R=scRows();
      ${barbellHTML(S,wd)}
      <div class="pdays sc-sess" role="group" aria-label="Session">${S.map((s,i)=>`<button type="button" data-scsel="${esc(s)}" aria-pressed="${s===scSel}" style="--plate:${plateColor(s,S)}">${esc(s)}${wd.includes(s)?'<span class="dot" aria-label="done this week"></span>':""}</button>`).join("")}</div></div>
     <section><div class="sec-head"><h2>${esc(scSel)}</h2>${doneToday?`<span class="stamp">Done today ✓</span>`:""}</div>
-     <div class="card stack lifts">${rows.map((x,i)=>exCard(x,i)).join("")}</div>
+     <div class="card stack lifts">${liftGroups(rows).map((g,i)=>exCard(rows[i],i,g)).join("")}</div>
      ${isCond(scSel)?`<div class="card stack" style="margin-top:10px"><span class="eyebrow">How hard was it? (session RPE)</span>
        <div class="choice mini" data-scrpe="1">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-v="${n}" aria-pressed="${scRPE===n}">${n}</button>`).join("")}</div>
        <label for="sc-min">Minutes<input id="sc-min" inputmode="numeric" placeholder="e.g. 30"></label><p class="stamp">1 rest · 5 hard · 10 maximal. Your coaches use RPE × minutes to track load.</p></div>`:""}
