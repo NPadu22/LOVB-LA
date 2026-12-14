@@ -170,17 +170,17 @@ T["pt"].update(
 T["en"]["f"][0]="Go to <b>Fuel › Meal plan</b> and set the day: <b>Rest / off</b>, <b>Travel</b>, <b>Practice</b>, <b>Practice + lift</b> or <b>Match</b>, plus practice time (morning, afternoon or evening). Meal times follow."
 T["en"]["f"][2]="Open <b>How to make it</b> for the recipe, then <b>Log it</b> when you've eaten. <b>Add your own</b> puts any other meal or snack in the day."
 T["en"].update(
- k2=("Log every set","Every set from last time is shown and the weight is filled in for you. Enter reps, tap <b>Log set</b>, then <b>Finish</b>. Exercises in the same block share a color."),
+ k2=("Log every set","Each set has its own row. Last time's weight shows faintly in the box: type a new one, or tap <b>Log</b> to repeat it. Exercises in one block share a color."),
  t3=("Check them off","Tap <b>Mark done</b> on each exercise. Each program shows your week, Mon–Sun, with a tally of days done; it resets every Monday."),
 )
 T["ja"]["f"][0]="<b>栄養 › 食事プラン</b>で日の種類を選択:<b>休み/オフ</b>、<b>移動日</b>、<b>練習</b>、<b>練習+ウエイト</b>、<b>試合</b>。練習時間(朝・午後・夜)も選ぶと食事の時間が決まります。"
 T["ja"]["f"][2]="<b>作り方</b>でレシピを確認し、食べたら<b>記録</b>。<b>自分で追加</b>でほかの食事や補食も入れられます。"
 T["ja"].update(
- k2=("毎セット記録","前回の全セットが表示され、重量は自動で入力されます。回数を入れて<b>セットを記録</b>、終わったら<b>終了</b>。同じブロックの種目は同じ色です。"),
+ k2=("毎セット記録","セットごとに入力欄があります。前回の重量が薄く表示されるので、新しい重量を入力するか、そのまま<b>記録</b>をタップ。同じブロックの種目は同じ色です。"),
  t3=("チェックする","各種目の<b>完了にする</b>をタップ。プログラムごとに月〜日の1週間と完了日数が表示され、毎週月曜日にリセットされます。"))
 T["pt"]["f"][0]="Vá em <b>Alimentação › Plano alimentar</b> e escolha o dia: <b>Descanso</b>, <b>Viagem</b>, <b>Treino</b>, <b>Treino + musculação</b> ou <b>Jogo</b>, e o horário do treino: manhã, tarde ou noite."
 T["pt"]["f"][2]="Abra <b>Como preparar</b> para ver a receita e toque em <b>Registrar</b> depois de comer. <b>Adicione a sua</b> inclui qualquer outra refeição ou lanche."
 T["pt"].update(
- k2=("Registre cada série","Todas as séries da última vez aparecem e o peso já vem preenchido. Informe as repetições, toque em <b>Registrar série</b> e depois em <b>Concluir</b>. Exercícios do mesmo bloco têm a mesma cor."),
+ k2=("Registre cada série","Cada série tem sua própria linha. O peso da última vez aparece clarinho na caixa: digite um novo ou toque em <b>Registrar</b> para repetir. Exercícios do mesmo bloco têm a mesma cor."),
  t3=("Marque como feito","Toque em <b>Marcar como feito</b> em cada exercício. Cada programa mostra sua semana, seg–dom, com a contagem de dias feitos; zera toda segunda."))
 for code in T: open(f"guide-{code}.html","w").write(page(None,code))

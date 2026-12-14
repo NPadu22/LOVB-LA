@@ -35,6 +35,6 @@ await p.evaluate(()=>{const t=isoToday();CONFIG.atSheetCSV='x';SHEET.at={rows:[{
 await shot('at-full',()=>{tab='at';render()});
 await shot('at-full2',()=>{tab='at';render()},700);
 await p.evaluate(()=>{CONFIG.liftsSheetCSV='x';SHEET.lift={rows:[{s:'Lift 1',who:'Everyone',block:'Preseason · Weeks 1-4',o:'A1',n:'Trap bar deadlift',sets:'4',reps:'5',int:'RPE 7',rest:'2-3 min',cue:'Brace',video:'',track:true,show:'yes'},{s:'Lift 1',who:'Everyone',block:'',o:'A2',n:'Box jump',sets:'4',reps:'3',int:'Max intent',rest:'',cue:'',video:'',track:false,show:'yes'},{s:'Lift 1',who:'Everyone',block:'',o:'B1',n:'Rear-foot elevated split squat',sets:'3',reps:'8 each',int:'RPE 7',rest:'90 s',cue:'',video:'',track:true,show:'yes'},{s:'Lift 2',who:'Everyone',block:'',o:'A1',n:'Landmine press',sets:'4',reps:'6 each',int:'',rest:'',cue:'',video:'',track:true,show:'yes'},{s:'Conditioning',who:'Everyone',block:'',o:'1',n:'Bike sprints',sets:'8',reps:'15 s on / 45 s off',int:'',rest:'',cue:'',video:'',track:false,show:'yes'}]};scSel=null});
-await p.evaluate(()=>{tab='sc';render()});await p.waitForTimeout(1200);await p.screenshot({path:OUT+'sc.png'});
+await p.evaluate(()=>{tab='sc';render()});await p.waitForTimeout(1200);await p.evaluate(()=>{const e=document.getElementById('lift-0');if(e){e.scrollIntoView({block:'start'});scrollBy(0,-24)}});await p.waitForTimeout(300);await p.screenshot({path:OUT+'sc.png'});
 await shot('lesson',()=>{tab='learn';learnLesson='a-concussion';render()});
 console.log('errors:',errs.join(';')||'none');await b.close()})();
