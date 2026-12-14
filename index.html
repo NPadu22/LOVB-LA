@@ -466,6 +466,7 @@ nav.tabs button[aria-current="page"] svg{color:var(--accent-text);transform:tran
 .lastlift{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}.lastsets{display:flex;flex-wrap:wrap;gap:5px}.lastsets span{font:600 .74rem var(--mono);padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--fg)}
 .lift-log label{flex:1;min-width:0}.lift-log label:nth-of-type(2){flex:0 0 64px}
 .lift-log input{padding:9px 10px;font-size:16px;text-align:center}
+.sets{display:flex;flex-direction:column;gap:6px}.setrow{display:flex;gap:8px;align-items:center}.setn{flex:0 0 auto;min-width:42px;white-space:nowrap;font:700 .7rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.setrow.done{min-height:40px}.setrow.done b{flex:1;font:600 .95rem var(--mono)}.setrow.extra .setn{opacity:.6}.setrow .btn.sm{min-width:52px}
 .lprog{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lchg{font:700 .8rem var(--mono);color:#1F9D63;background:color-mix(in srgb,#1F9D63 14%,transparent);padding:4px 8px;border-radius:999px}
 .lchg.neg{color:#E5484D;background:color-mix(in srgb,#E5484D 14%,transparent)}
@@ -1248,6 +1249,7 @@ addR([[/^at (LOVB )?(.+)$/,"$2戦(アウェー)","contra $2 (fora)"],[/^vs (LOVB
 addT([["Language preference","使用言語","Preferência de idioma"],["Sex","性別","Sexo"],["Female","女性","Feminino"],["Male","男性","Masculino"],["Choose female or male","性別を選択してください","Escolha feminino ou masculino"],
 ["Starting point: men need about 125 oz (3.7 L) of water a day from food and drinks, about 100 oz of it from drinks, before exercise. Drink more on hot, long or two-practice days.","目安:男性は運動を除いて1日約125 oz(3.7 L)の水分が必要で、そのうち約100 ozは飲み物から。暑い日、長い練習、二部練の日は多めに飲みましょう。","Ponto de partida: homens precisam de cerca de 125 oz (3,7 L) de água por dia vindos de alimentos e bebidas, cerca de 100 oz de bebidas, sem contar o exercício. Beba mais em dias quentes, longos ou com dois treinos."]]);
 addT([["Saved on this phone only. Staff don't see it unless you send it in a message.","このスマホにのみ保存されます。あなたが送らない限りスタッフには見えません。","Salvo só neste celular. A comissão não vê, a menos que você envie em uma mensagem."]]);
+addT([["Log", "記録", "Registrar"], ["Remove", "削除", "Remover"], ["Set 1", "セット1", "Série 1"], ["Set 2", "セット2", "Série 2"], ["Set 3", "セット3", "Série 3"], ["Set 4", "セット4", "Série 4"], ["Set 5", "セット5", "Série 5"], ["Set 6", "セット6", "Série 6"], ["Set 7", "セット7", "Série 7"], ["Set 8", "セット8", "Série 8"], ["Set 9", "セット9", "Série 9"], ["Set 10", "セット10", "Série 10"], ["Set 11", "セット11", "Série 11"], ["Set 12", "セット12", "Série 12"]]);
 addT([["Strength","筋力","Força"],["The weight room","ウエイトルーム","Sala de musculação"],["This week","今週","Esta semana"],["Your progress","あなたの進歩","Sua evolução"],["Log set","セットを記録","Registrar série"],["Set logged","セットを記録しました","Série registrada"],["Add weight and reps","重量と回数を入力してください","Informe peso e repetições"],["Weight","重量","Peso"],["Reps","回数","Repetições"],["Done today ✓","今日完了 ✓","Feito hoje ✓"],["Session logged ✓","セッション記録済み ✓","Sessão registrada ✓"],["Conditioning","コンディショニング","Condicionamento"],
 ["How hard was it? (session RPE)","きつさは?(セッションRPE)","Quão difícil foi? (PSE da sessão)"],["Minutes","分","Minutos"],["1 rest · 5 hard · 10 maximal. Your coaches use RPE × minutes to track load.","1 休息 · 5 きつい · 10 限界。コーチはRPE×時間で負荷を管理します。","1 repouso · 5 difícil · 10 máximo. A comissão usa PSE × minutos para acompanhar a carga."],
 ["Log a set on any tracked lift and your progress chart starts here.","記録対象の種目でセットを記録すると、ここに進歩のグラフが表示されます。","Registre uma série em qualquer exercício acompanhado e seu gráfico de evolução começa aqui."],
@@ -1711,15 +1713,24 @@ const BLOCKC=["#D7263D","#2F6FDE","#F2C230","#2BA84A","#8A94A3","#7B5CD6","#E07A
 function liftBlock(o){const t=String(o||"").trim(),m=t.match(/^([A-Za-z]+)\s*\d+[a-z]?$/)||t.match(/^(\d+)\s*[A-Za-z]$/);return (m?m[1]:t||"·").toUpperCase()}
 function liftGroups(rows){const B=rows.map(x=>liftBlock(x.o)),seen=[];
   return B.map((b,i)=>{if(!seen.includes(b))seen.push(b);return {c:BLOCKC[seen.indexOf(b)%BLOCKC.length],first:i===0||B[i-1]!==b,last:i===B.length-1||B[i+1]!==b}})}
+/* One row per set: blank weight box (last time's weight for that set as a hint), reps prefilled from the plan */
+const LIFTDRAFT={};
+function setCount(x){const L=repScheme(x.reps);if(L)return L.length;const n=(String(x.sets||"").match(/\d+/g)||[]).map(Number);return Math.min(Math.max(0,...n),12)||1}
+function setRowsHTML(x,i,k,today,last){const t=isoToday(),L=repScheme(x.reps),r0=(String(x.reps||"").match(/\d+/)||[""])[0],slots=[],free=[];
+  today.forEach(e=>{if(Number.isInteger(e.si)&&e.si>=0&&!slots[e.si])slots[e.si]=e;else free.push(e)});
+  free.forEach(e=>{let j=0;while(slots[j])j++;slots[j]=e});
+  const N=setCount(x);let n=Math.max(N,slots.length);if([...Array(n)].every((_,j)=>slots[j]))n++;
+  return `<div class="sets">${[...Array(n)].map((_,j)=>{const e=slots[j],lab=`<span class="setn">Set ${j+1}</span>`,ex=j>=N?" extra":"";
+    if(e)return `<div class="setrow done${ex}">${lab}<b>${fmtW(e.w)} ${SCUNIT} × ${e.r}</b>${isPR(k,e.id)?`<span class="chip accent">PR</span>`:""}<button type="button" class="linkbtn" data-liftdel="${k}|${e.id}" aria-label="Remove set ${j+1}">Remove</button></div>`;
+    const d=LIFTDRAFT[t+"|"+k+"|"+j]||{},lw=last&&last.sets[j],rp=d.r!=null?d.r:L?((String(L[j]||"").match(/\d+/)||[r0])[0]):r0;
+    return `<div class="setrow lift-log${ex}">${lab}<label><span class="sr">Weight</span><input inputmode="decimal" id="lw-${i}-${j}" data-sk="${k}|${j}" data-f="w" value="${esc(d.w||"")}" placeholder="${lw?fmtW(lw.w):""}" aria-label="Weight in ${SCUNIT}, set ${j+1}"></label><span class="stamp">${SCUNIT} ×</span><label><span class="sr">Reps</span><input inputmode="numeric" id="lr-${i}-${j}" data-sk="${k}|${j}" data-f="r" value="${esc(rp)}" aria-label="Reps, set ${j+1}"></label><button class="btn sm" data-liftlog="${i}" data-set="${j}" data-k="${k}">Log</button></div>`}).join("")}</div>`}
 function exCard(x,i,g){g=g||{c:BLOCKC[0],first:true,last:true};const k=liftKey(x.n),t=isoToday(),today=(LIFTLOG[k]||[]).filter(e=>e.d===t).map(e=>({...e,w:convW(e)})),H=liftHistory(k).filter(h=>h.d<t),last=H[H.length-1];
-  const firstRep=(x.reps.match(/\d+/)||[""])[0];
   return `<div class="lift${g.first?" gfirst":""}${g.last?" glast":""}" id="lift-${i}" style="--plate:${g.c}"><div class="lift-top"><span class="lord">${esc(x.o||"·")}</span><div class="stack" style="gap:2px;min-width:0;flex:1"><b style="white-space:pre-line">${esc(x.n)}</b>
-    <span class="stamp">${esc([repScheme(x.reps)?fmtDose(x.sets,x.reps).dose:(x.sets&&x.reps?`${x.sets} × ${x.reps}`:x.sets||x.reps),x.int,x.rest?`rest ${x.rest}`:""].filter(Boolean).join(" · "))}</span></div></div>${schemeHTML(repScheme(x.reps))}
+    <span class="stamp">${esc([repScheme(x.reps)?fmtDose(x.sets,x.reps).dose:(x.sets&&x.reps?`${x.sets} × ${x.reps}`:x.sets||x.reps),x.int,x.rest?`rest ${x.rest}`:""].filter(Boolean).join(" · "))}</span></div></div>${x.track?"":schemeHTML(repScheme(x.reps))}
     ${x.cue?`<p class="muted" style="font-size:.86rem">${esc(x.cue)}</p>`:""}
     ${x.video?`<a class="linkbtn" href="${esc(x.video)}" target="_blank" rel="noopener">Watch demo ›</a>`:""}
     ${x.track?`${last?`<p class="lastlift"><span class="stamp">Last time</span><span class="stamp">${esc(fmtDate(last.d))}</span><span class="lastsets">${last.sets.map(e=>`<span>${fmtW(e.w)} × ${e.r}</span>`).join("")}</span></p>`:""}
-     ${today.length?`<div class="row" style="flex-wrap:wrap;gap:6px">${today.map(e=>`<button type="button" class="chip ${isPR(k,e.id)?"accent":""}" data-liftdel="${k}|${e.id}" aria-label="Remove set ${fmtW(e.w)} by ${e.r}">${isPR(k,e.id)?"PR · ":""}${fmtW(e.w)} × ${e.r} ×</button>`).join("")}</div>`:""}
-     <div class="lift-log"><label><span class="sr">Weight</span><input inputmode="decimal" id="lw-${i}" value="${today.length?fmtW(today[today.length-1].w):last?fmtW(last.top.w):""}" placeholder="${SCUNIT}" aria-label="Weight in ${SCUNIT}"></label><span class="stamp">${SCUNIT} ×</span><label><span class="sr">Reps</span><input inputmode="numeric" id="lr-${i}" value="${firstRep}" aria-label="Reps"></label><button class="btn sm" data-liftlog="${i}" data-k="${k}">Log set</button></div>`:(()=>{const dk=k+"|"+x.s,on=(LIFTDONE[t]||[]).includes(dk);return `<button class="btn sm ${on?"":"ghost"}" style="align-self:flex-start" data-liftdone="${esc(dk)}" data-ex="${esc(x.n)}" aria-pressed="${on}">${on?"Done ✓":"Mark done"}</button>`})()}
+     ${setRowsHTML(x,i,k,today,last)}`:(()=>{const dk=k+"|"+x.s,on=(LIFTDONE[t]||[]).includes(dk);return `<button class="btn sm ${on?"":"ghost"}" style="align-self:flex-start" data-liftdone="${esc(dk)}" data-ex="${esc(x.n)}" aria-pressed="${on}">${on?"Done ✓":"Mark done"}</button>`})()}
   </div>`}
 function vSC(){const S=scSessions(),t=isoToday(),wd=weekDone(),R=scRows();
   const lifts=S.filter(s=>!isCond(s)),conds=S.filter(isCond);
@@ -1758,9 +1769,9 @@ function barbellHTML(S,wd){const n=S.length,W=320,H=96,cy=48,step=17,inner=W/2+5
   return `<svg class="barbell" viewBox="0 0 ${W} ${H+8}" role="img" aria-label="${done} of ${n} sessions loaded on the bar this week"><rect x="6" y="${cy-3}" width="${W-12}" height="6" rx="3" fill="currentColor" fill-opacity=".55"/><rect x="${W/2-50}" y="${cy-4}" width="100" height="8" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="${W/2+50}" y="${cy-9}" width="7" height="18" rx="2" fill="currentColor" fill-opacity=".7"/><rect x="${W/2-57}" y="${cy-9}" width="7" height="18" rx="2" fill="currentColor" fill-opacity=".7"/>${pl}</svg>`}
 function scClick(b){const ds=b.dataset;
  if(ds.scsel!==undefined){scSel=ds.scsel;scRPE=null;render();scrollTo({top:0});return true}
- if(ds.liftlog!==undefined){const i=ds.liftlog,w=parseFloat(($("#lw-"+i).value||"").replace(",",".")),r=parseInt($("#lr-"+i).value,10);
+ if(ds.liftlog!==undefined){const i=ds.liftlog,sj=+ds.set||0,wi=$("#lw-"+i+"-"+sj),wv=(wi.value||"").trim()||(/^\d/.test(wi.placeholder)?wi.placeholder:""),w=parseFloat(wv.replace(",",".")),r=parseInt($("#lr-"+i+"-"+sj).value,10);
    if(!(w>=0)||!r||isNaN(w)){toast("Add weight and reps");return true}
-   const k=ds.k,row=scRows().filter(x=>x.s===scSel)[+i];(LIFTLOG[k]=LIFTLOG[k]||[]).push({id:Date.now().toString(36),d:isoToday(),w,r,n:row?row.n:k,u:SCUNIT});
+   const k=ds.k,row=scRows().filter(x=>x.s===scSel)[+i];(LIFTLOG[k]=LIFTLOG[k]||[]).push({id:Date.now().toString(36),d:isoToday(),w,r,n:row?row.n:k,u:SCUNIT,si:sj});delete LIFTDRAFT[isoToday()+"|"+k+"|"+sj];
    if(store.set("liftlog",LIFTLOG)){if(SHARE.lift){const e=LIFTLOG[k][LIFTLOG[k].length-1];staffSend({t:"lift",date:e.d,ex:e.n,w:e.w,u:e.u,r:e.r,e1rm:e1rm(e.w,e.r)?Math.round(e1rm(e.w,e.r)):"",setId:e.id})}render();const el=document.getElementById("lift-"+i);if(el)el.scrollIntoView({block:"center"});const last=LIFTLOG[k][LIFTLOG[k].length-1];if(isPR(k,last.id))logStamp("New PR: "+last.n,"PR");else toast("Set logged")}return true}
  if(ds.liftdone!==undefined){const t=isoToday(),L=LIFTDONE[t]||[],dk=ds.liftdone,on=!L.includes(dk);LIFTDONE[t]=on?[...L,dk]:L.filter(x=>x!==dk);
    Object.keys(LIFTDONE).forEach(d=>{if(d<jShift(t,-120))delete LIFTDONE[d]});store.set("liftdone",LIFTDONE);
@@ -3274,7 +3285,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="own-form")ret
   const what=$("#own-what").value.trim(),time=$("#own-time").value;if(!what){toast("Add what you're eating");return}
   const iso=f.dataset.iso;(PLANPREF.custom[iso]=PLANPREF.custom[iso]||[]).push({id:Date.now().toString(36),kind:draft.ownKind||"Meal",what,time});
   ownPrune();savePlan();draft.ownWhat="";draft.ownTime="";render();toast((draft.ownKind||"Meal")==="Snack"?"Snack added":"Meal added")},true);
-document.addEventListener("input",e=>{if(e.target.id==="own-what")draft.ownWhat=e.target.value;if(e.target.id==="own-time")draft.ownTime=e.target.value});
+document.addEventListener("input",e=>{const sk=e.target.dataset&&e.target.dataset.sk;if(sk){const K=isoToday()+"|"+sk;(LIFTDRAFT[K]=LIFTDRAFT[K]||{})[e.target.dataset.f]=e.target.value}if(e.target.id==="own-what")draft.ownWhat=e.target.value;if(e.target.id==="own-time")draft.ownTime=e.target.value});
 function planClick(b){
   const ds=b.dataset, iso=planDate&&weekDays().includes(planDate)?planDate:jShift(isoToday(),1);
   if(ds.planpick){planDate=ds.planpick;render();return true}
