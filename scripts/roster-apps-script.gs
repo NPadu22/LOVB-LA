@@ -3,6 +3,8 @@
  *
  * Paste into the PUBLIC announcements sheet: Extensions > Apps Script, replace everything, Save.
  * Then Deploy > Manage deployments > pencil > Version: New version > Deploy (the /exec URL stays the same).
+ * Every change to this file needs that new-version deploy, or the live web app keeps running the old code.
+ * The first deploy after LanguageApp was added asks you to authorize it once (Review permissions > Allow).
  *
  * Roster rows go to the "Roster" tab of this (public) sheet: name, position, jersey, language only.
  * Recovery check-ins, lifts, conditioning, meals, hydration and questions for the dietitian go to a separate PRIVATE sheet:
@@ -15,7 +17,7 @@ const ROSTER_TAB = 'Roster';
 const STAFF_SHEET_ID = '1eZzZkWnJMdCpatUZaKav8WhW60TUWZkr-Lv_S7AZ85I';
 
 const STAFF_TABS = {
-  Recovery: ['Date', 'Code', 'Name', 'Position', 'Recovery (1-5)', 'Sleep (h)', 'Sleep quality', 'Soreness', 'Energy', 'Mood', 'Stress', 'Updated', 'Key', 'Note'],
+  Recovery: ['Date', 'Code', 'Name', 'Position', 'Recovery (1-5)', 'Sleep (h)', 'Sleep quality', 'Soreness', 'Energy', 'Mood', 'Stress', 'Updated', 'Key', 'Note', 'Yesterday, what helped'],
   Lifts: ['Date', 'Code', 'Name', 'Position', 'Exercise', 'Weight', 'Unit', 'Reps', 'Est. 1RM', 'Logged', 'Set ID'],
   Conditioning: ['Date', 'Code', 'Name', 'Position', 'Session', 'RPE (1-10)', 'Minutes', 'Load (RPE x min)', 'Logged', 'Key'],
   Nutrition: ['Date', 'Code', 'Name', 'Position', 'Meal', 'Time', 'What they ate', 'From meal plan', 'Logged', 'Entry ID'],
@@ -38,14 +40,17 @@ function doPost(e) {
     const who = [clean(d.code, 8).toUpperCase(), clean(d.name, 80), clean(d.position, 30)];
     const date = clean(d.date, 10);
     const now = new Date();
+    const lang = clean(d.lang, 5);
     if (t === 'ready') {
-      const row = [date].concat(who, [num(d.score), clean(d.sleepH, 3), num(d.sleepQ), num(d.sore), num(d.energy), num(d.mood), num(d.stress), now, id + '|' + date, clean(d.note, 300)]);
+      const row = [date].concat(who, [num(d.score), clean(d.sleepH, 3), num(d.sleepQ), num(d.sore), num(d.energy), num(d.mood), num(d.stress), now, id + '|' + date, english(clean(d.note, 300), lang), clean(d.helped, 300)]);
       upsert(tab(ss, 'Recovery'), row, 12);
     } else if (t === 'lift') {
-      const row = [date].concat(who, [clean(d.ex, 60), num(d.w), clean(d.u, 3), num(d.r), num(d.e1rm), now, clean(d.setId, 40)]);
+      const row = [date].concat(who, [clean(d.ex, 60), num(d.w), clean(d.u, 3), num(d.r), num(d.e1rm), now, clean(d.setId, 80)]);
+      if (String(d.setId).length > 40) remove(tab(ss, 'Lifts'), clean(d.setId, 40), 10); // an older, shortened copy of the same set
       upsert(tab(ss, 'Lifts'), row, 10);
     } else if (t === 'liftdel') {
-      remove(tab(ss, 'Lifts'), clean(d.setId, 40), 10);
+      remove(tab(ss, 'Lifts'), clean(d.setId, 80), 10);
+      if (String(d.setId).length > 40) remove(tab(ss, 'Lifts'), clean(d.setId, 40), 10); // sets logged before IDs were lengthened
     } else if (t === 'cond') {
       const s = clean(d.session, 30);
       const row = [date].concat(who, [s, num(d.rpe), num(d.min), num(d.load), now, id + '|' + date + '|' + s]);
@@ -53,12 +58,12 @@ function doPost(e) {
     } else if (t === 'conddel') {
       remove(tab(ss, 'Conditioning'), id + '|' + date + '|' + clean(d.session, 30), 9);
     } else if (t === 'meal') {
-      const row = [date].concat(who, [clean(d.occ, 20), clean(d.time, 5), clean(d.what, 120), clean(d.plan, 3), now, clean(d.entryId, 40)]);
+      const row = [date].concat(who, [clean(d.occ, 20), clean(d.time, 5), english(clean(d.what, 120), lang), clean(d.plan, 3), now, clean(d.entryId, 40)]);
       upsert(tab(ss, 'Nutrition'), row, 9);
     } else if (t === 'mealdel') {
       remove(tab(ss, 'Nutrition'), clean(d.entryId, 40), 9);
     } else if (t === 'ask') {
-      const row = [date].concat(who, [clean(d.q, 500), now, id + '|' + clean(d.key, 20)]);
+      const row = [date].concat(who, [english(clean(d.q, 500), lang), now, id + '|' + clean(d.key, 20)]);
       upsert(tab(ss, 'Questions'), row, 6);
     } else if (t === 'rehab') {
       const prog = clean(d.program, 60), day = clean(d.day, 30);
@@ -110,9 +115,23 @@ function clean(v, n) { return String(v == null ? '' : v).replace(/[\r\n\t]/g, ' 
 function num(v) { const x = Number(v); return isFinite(x) ? x : ''; }
 
 function tab(ss, name) {
+  const head = STAFF_TABS[name];
   let sh = ss.getSheetByName(name);
-  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(STAFF_TABS[name]); sh.setFrozenRows(1); sh.getRange(1, 1, 1, STAFF_TABS[name].length).setFontWeight('bold'); }
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight('bold'); return sh; }
+  // A tab made by an older version of this script gets any new column headers added.
+  const have = sh.getLastColumn();
+  if (have < head.length) sh.getRange(1, have + 1, 1, head.length - have).setValues([head.slice(have)]).setFontWeight('bold');
   return sh;
+}
+
+// Text an athlete typed in Japanese or Portuguese is stored in English, with her own words after it.
+// Uses Google's built-in translator (free; no key). English text is left as it is.
+function english(text, lang) {
+  if (!text || ((lang === 'en' || !lang) && !/[^\x00-\x7F]/.test(text))) return text;
+  try {
+    const en = LanguageApp.translate(text, '', 'en');
+    return en && en.trim().toLowerCase() !== text.trim().toLowerCase() ? (en + ' [original: ' + text + ']').slice(0, 600) : text;
+  } catch (err) { return text; }
 }
 function upsert(sh, row, keyCol) {
   const vals = sh.getDataRange().getValues();

@@ -18,6 +18,7 @@
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
+<meta name="claude:search" content="A team performance app for a professional volleyball club. Athletes log meals, water, recovery check-ins and lifts, follow meal plans, meal prep and grocery lists, game-day and road-trip fueling, and learn from sourced nutrition answers. It looks like a space-themed mission-control console with a bottom tab bar.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B132B">
@@ -97,6 +98,11 @@ textarea{min-height:90px;resize:vertical}
 .choice.mini button{padding:7px 11px;font-size:.78rem}
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .seg::-webkit-scrollbar{display:none}
+.seg.ov{padding-bottom:9px;background:linear-gradient(color-mix(in srgb,var(--muted) 30%,transparent),color-mix(in srgb,var(--muted) 30%,transparent)) 0 100%/100% 3px no-repeat;background-image:linear-gradient(color-mix(in srgb,var(--muted) 75%,transparent),color-mix(in srgb,var(--muted) 75%,transparent)),linear-gradient(color-mix(in srgb,var(--muted) 22%,transparent),color-mix(in srgb,var(--muted) 22%,transparent));background-size:calc(var(--sw,.5)*100%) 3px,100% 3px;background-position:calc(var(--sp,0)*100%) 100%,0 100%;background-repeat:no-repeat}
+.seg.ov:not(.end){-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.seg.ov.mid{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 82%,transparent)}
+.seg.ov.end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.subseg{margin-top:-4px}.subseg button{padding:6px 12px;font-size:.8rem}
 .seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--surface);color:var(--muted);font-weight:600;font-size:.85rem;white-space:nowrap;transition:background .2s,color .2s}
 .seg button[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-fg)}
 details{background:var(--surface);border-radius:var(--r);padding:0 16px}
@@ -1082,7 +1088,7 @@ let profile=store.get("profile",null);
 let prefs=store.get("prefs",{accent:"#FF5E1A",theme:"system",large:false});
 if(!prefs.scheme)prefs.scheme=prefs.theme==="dark"?"space":prefs.theme==="light"?"starlight":"auto";
 if(!SCHEMES.some(x=>x.k===prefs.scheme))prefs.scheme="auto";
-let tab="home", fuelSeg="plan", dinnerSeg="out", seasonSeg="all", learnSeg="answers", draft={};
+let tab="home", fuelSeg="journal", planSub="plan", roadSub="game", dinnerSeg="out", seasonSeg="all", learnSeg="answers", draft={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function isoToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -1322,6 +1328,7 @@ addT([["The tape table is clear.", "テーピング台は空いています。",
 addT([["Grocery List", "買い物リスト", "Lista de compras"], ["Add to Grocery List", "買い物リストに追加", "Adicionar à lista de compras"]]);
 addT([["The film room", "フィルムルーム", "A sala de vídeo"], ["Learn", "学ぶ", "Aprender"], ["Season finale", "シーズンフィナーレ", "Final de temporada"], ["You've seen every reel", "すべてのリールを観ました", "Você viu todos os rolos"], ["reels seen", "リール視聴済み", "rolos vistos"], ["Runtime", "上映時間", "Duração"], ["Highlight reel", "ハイライト", "Melhores momentos"], ["Run it back: try this", "もう一度:やってみよう", "Repita: tente isto"], ["The End", "おわり", "Fim"], ["Credits", "クレジット", "Créditos"], ["Seen ✓ (tap to undo)", "視聴済み ✓(タップで取り消し)", "Visto ✓ (toque para desfazer)"], ["Mark as seen", "視聴済みにする", "Marcar como visto"]]);
 addT([["Classroom", "クラスルーム", "Sala de aula"], ["Today's lesson", "今日のレッスン", "Aula de hoje"], ["Honor roll", "優等生", "Quadro de honra"], ["You've learned every lesson", "すべてのレッスンを学びました", "Você aprendeu todas as lições"], ["gold stars", "ゴールドスター", "estrelas douradas"], ["On the board", "ボードにまとめ", "No quadro"], ["Homework: try this", "宿題:やってみよう", "Lição de casa: tente isto"], ["Class dismissed", "授業終了", "Aula encerrada"], ["Sources below", "出典は下に", "Fontes abaixo"]]);
+addT([["Meal plan & prep", "食事プラン・作り置き", "Plano e marmitas"], ["Road & travel", "アウェー・遠征", "Fora e viagem"], ["Day plan", "1日のプラン", "Plano do dia"], ["Game day", "試合日", "Dia de jogo"]]);
 addT([["Body clock", "体内時計", "Relógio biológico"], ["hours ahead", "時間進んでいます", "horas à frente"], ["hour ahead", "時間進んでいます", "hora à frente"], ["Your LA body clock will read", "LAの体内時計では", "Seu relógio biológico de LA vai marcar"], ["at first serve, a good time for performance. On a short trip, shift partway instead of fully.", "にサーブ開始。パフォーマンスに良い時間帯です。短い遠征では完全ではなく一部だけ調整しましょう。", "no primeiro saque, um bom horário para o desempenho. Em viagem curta, ajuste só em parte."], ["2 nights before", "2日前の夜", "2 noites antes"], ["Go to bed and wake up 30–60 minutes earlier than usual.", "いつもより30〜60分早く寝て早く起きる。", "Durma e acorde 30–60 minutos mais cedo que o normal."], ["Travel day", "移動日", "Dia de viagem"], ["Eat on local time from the moment you land. Sip water through the flight. No caffeine after noon local time.", "着陸したら現地時間で食事。機内ではこまめに水を。現地時間の正午以降はカフェインなし。", "Coma no horário local assim que pousar. Beba água durante o voo. Sem cafeína depois do meio-dia local."], ["Match morning", "試合の朝", "Manhã do jogo"], ["Get 20–30 minutes of outdoor light soon after waking. Nap 30 minutes or less, before 3 pm local.", "起床後すぐに20〜30分外の光を浴びる。昼寝は30分以内、現地時間15時まで。", "Pegue 20–30 minutos de luz ao ar livre logo ao acordar. Cochilo de até 30 minutos, antes das 15h locais."], ["After the match", "試合後", "Depois do jogo"], ["It will feel early to your body. Keep lights dim, eat your recovery meal, and keep your usual bedtime routine.", "体にはまだ早く感じます。照明を暗くし、リカバリー食をとり、いつもの就寝ルーティンを守りましょう。", "Para o seu corpo ainda vai parecer cedo. Luzes baixas, refeição de recuperação e sua rotina de sono de sempre."], ["Melatonin and sleep aids only with your team doctor: supplements carry contamination risk.", "メラトニンや睡眠補助はチームドクターと相談のうえで。サプリには混入のリスクがあります。", "Melatonina e indutores de sono só com o médico do time: suplementos têm risco de contaminação."], ["Match-day reminders", "試合日のリマインダー", "Lembretes do dia de jogo"], ["On", "オン", "Ativado"], ["Add to my calendar", "カレンダーに追加", "Adicionar ao calendário"], ["Turn off", "オフにする", "Desativar"], ["Turn on match-day reminders", "試合日のリマインダーをオン", "Ativar lembretes do dia de jogo"], ["They show on Home that day. Add them to your calendar to get phone alerts.", "当日ホームに表示されます。通知を受け取るにはカレンダーに追加してください。", "Aparecem no Início no dia. Adicione ao calendário para receber alertas no celular."], ["Match-day reminders on", "試合日のリマインダーをオンにしました", "Lembretes ativados"], ["Match-day reminders off", "試合日のリマインダーをオフにしました", "Lembretes desativados"], ["Open the file to add it to your calendar", "ファイルを開いてカレンダーに追加してください", "Abra o arquivo para adicionar ao calendário"]]);
 function translateDOM(root){if(LANG==="en"||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;
  while(n=w.nextNode()){if(n.parentElement&&n.parentElement.closest("script,style,[data-notr]"))continue;L.push(n)}
@@ -1673,7 +1680,7 @@ function featClick(b){const ds=b.dataset;
  const hg=b.closest("[data-hgoal]");if(hg){HYD.goal=+ds.v;store.set("hyd",HYD);render();return true}
  const rd=b.closest("[data-recday]");if(rd){recDate=ds.v;render();return true}
  const rc=b.closest("[data-recov]");if(rc){const iso=rc.dataset.recov,d=jGet(iso),cur=d.recov||[],wasM=habitDone("recover",isoToday());d.recov=cur.includes(ds.v)?cur.filter(x=>x!==ds.v):[...cur,ds.v];
-   if(jPut(iso,d)){b.setAttribute("aria-pressed",String(d.recov.includes(ds.v)));if(iso===isoToday()&&!wasM&&habitDone("recover",iso))toast("Recovery logged · Recover moon lit")}return true}
+   if(jPut(iso,d)){b.setAttribute("aria-pressed",String(d.recov.includes(ds.v)));{const nx=jShift(iso,1);if(jGet(nx).ready)shareReady(nx)}if(iso===isoToday()&&!wasM&&habitDone("recover",iso))toast("Recovery logged · Recover moon lit")}return true}
  const cf=b.closest("[data-cflow]");if(cf){const iso=cf.dataset.cflow,d=jGet(iso),c={...(d.cyc||{flow:"",sym:[]})};c.flow=ds.v;d.cyc=c;if(jPut(iso,d))render();return true}
  const cs=b.closest("[data-csym]");if(cs){const iso=cs.dataset.csym,d=jGet(iso),c={...(d.cyc||{flow:"",sym:[]})},s=c.sym||[];c.sym=s.includes(ds.v)?s.filter(x=>x!==ds.v):[...s,ds.v];d.cyc=c;if(jPut(iso,d)){b.setAttribute("aria-pressed",String(c.sym.includes(ds.v)))}return true}
  if(ds.cdate){cycDate=ds.cdate;render();return true}
@@ -1771,6 +1778,7 @@ function scClick(b){const ds=b.dataset;
  if(ds.scsel!==undefined){scSel=ds.scsel;scRPE=null;render();scrollTo({top:0});return true}
  if(ds.liftlog!==undefined){const i=ds.liftlog,sj=+ds.set||0,wi=$("#lw-"+i+"-"+sj),wv=(wi.value||"").trim()||(/^\d/.test(wi.placeholder)?wi.placeholder:""),w=parseFloat(wv.replace(",",".")),r=parseInt($("#lr-"+i+"-"+sj).value,10);
    if(!(w>=0)||!r||isNaN(w)){toast("Add weight and reps");return true}
+   if(w>(SCUNIT==="kg"?450:1000)||r>100){toast(`Check that set: ${w} ${SCUNIT} × ${r}`);return true}
    const k=ds.k,row=scRows().filter(x=>x.s===scSel)[+i];(LIFTLOG[k]=LIFTLOG[k]||[]).push({id:Date.now().toString(36),d:isoToday(),w,r,n:row?row.n:k,u:SCUNIT,si:sj});delete LIFTDRAFT[isoToday()+"|"+k+"|"+sj];
    if(store.set("liftlog",LIFTLOG)){if(SHARE.lift){const e=LIFTLOG[k][LIFTLOG[k].length-1];staffSend({t:"lift",date:e.d,ex:e.n,w:e.w,u:e.u,r:e.r,e1rm:e1rm(e.w,e.r)?Math.round(e1rm(e.w,e.r)):"",setId:e.id})}render();const el=document.getElementById("lift-"+i);if(el)el.scrollIntoView({block:"center"});const last=LIFTLOG[k][LIFTLOG[k].length-1];if(isPR(k,last.id))logStamp("New PR: "+last.n,"PR");else toast("Set logged")}return true}
  if(ds.liftdone!==undefined){const t=isoToday(),L=LIFTDONE[t]||[],dk=ds.liftdone,on=!L.includes(dk);LIFTDONE[t]=on?[...L,dk]:L.filter(x=>x!==dk);
@@ -2669,13 +2677,13 @@ function shareDay(iso){if(!profile)return;const d=jGet(iso),snap=SHSNAP[iso]||{e
   SHSNAP[iso]=snap;const keys=Object.keys(SHSNAP).sort();while(keys.length>60)delete SHSNAP[keys.shift()];store.set("shsnap",SHSNAP)}
 /* Staff accounts never send logs, so testing can't mix with athlete data */
 function staffSend(o){if(!profile||profile.position==="Staff"||!profile.consentAt)return;let id=store.get("devid",null);if(!id){id=Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set("devid",id)}
-  const Q=store.get("staffq",[]);Q.push({...o,id,code:myCode(),name:profile.first+" "+profile.last,position:profile.position||""});store.set("staffq",Q.slice(-300));staffFlush()}
+  const Q=store.get("staffq",[]);Q.push({...o,id,code:myCode(),name:profile.first+" "+profile.last,position:profile.position||"",lang:LANG});store.set("staffq",Q.slice(-300));staffFlush()}
 let staffBusy=false;
 async function staffFlush(){if(staffBusy||!CONFIG.rosterURL)return;staffBusy=true;try{let Q=store.get("staffq",[]);
   while(Q.length){const o=Q[0];try{await fetch(CONFIG.rosterURL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})}catch(e){break}
     Q=store.get("staffq",[]);Q.shift();store.set("staffq",Q)}}finally{staffBusy=false}}
 function shareReady(iso){if(!SHARE.ready)return;const r=jGet(iso).ready;if(!r)return;const sc=rScore(r);
-  staffSend({t:"ready",date:iso,score:sc==null?"":Math.round(sc*10)/10,sleepH:r.sleepH||"",sleepQ:r.sleepQ,sore:r.sore,energy:r.energy,mood:r.mood,stress:r.stress,note:r.note||""})}
+  staffSend({t:"ready",date:iso,score:sc==null?"":Math.round(sc*10)/10,sleepH:r.sleepH||"",sleepQ:r.sleepQ,sore:r.sore,energy:r.energy,mood:r.mood,stress:r.stress,note:r.note||"",helped:recovOf(jShift(iso,-1)).map(k=>(RECOV.find(x=>x[0]===k)||[k,k])[1]).join(", ")})}
 function shareLiftsToday(){const t=isoToday();(LIFTDONE[t]||[]).forEach(dk=>{const r=scRows().find(x=>liftKey(x.n)+"|"+x.s===dk);staffSend({t:"lift",date:t,ex:r?r.n:dk.split("|")[0],w:"",u:"✓",r:"",e1rm:"",setId:"done|"+t+"|"+dk})});Object.keys(LIFTLOG).forEach(k=>(LIFTLOG[k]||[]).filter(e=>e.d===t).forEach(e=>staffSend({t:"lift",date:e.d,ex:e.n,w:e.w,u:e.u,r:e.r,e1rm:e1rm(e.w,e.r)?Math.round(e1rm(e.w,e.r)):"",setId:e.id})));
   const c=jGet(t).cond;if(c&&(SCDONE[t]||[]).some(isCond))staffSend({t:"cond",date:t,session:(SCDONE[t]||[]).find(isCond),rpe:c.rpe||"",min:c.min||"",load:c.load||""})}
 function shareHTML(){return `<section><h2>Shared with team staff</h2><div class="card stack">
@@ -3377,13 +3385,17 @@ function mpClick(b){const ds=b.dataset;
 
 function vFuel(){
   if(fuelSeg==="match"){const m=nextMatch();fuelSeg=m&&!m.home?"road":"homegame"}
-  const segs=[["plan","Meal plan"],["mealprep","Meal prep"],["homegame","Home game"],["road","Road game"],["travel","Travel"],["out","Eating out"],["homecook","At home"]];
+  if(fuelSeg==="journal"&&jEdit)return vJournalForm();
+  if(fuelSeg==="mealprep"){fuelSeg="plan";planSub="prep"}
+  if(fuelSeg==="travel"){fuelSeg="road";roadSub="travel"}
+  const segs=[["journal","Journal"],["plan","Meal plan & prep"],["homegame","Home game"],["road","Road & travel"],["out","Eating out"],["homecook","At home"]];
+  const sub=(key,cur,opts)=>`<div class="seg subseg" data-segset="${key}">${opts.map(([k,l])=>`<button data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
   let body="";
-  if(fuelSeg==="plan"){body=planHTML()}else if(fuelSeg==="mealprep"){body=mealPrepHTML()}else if(fuelSeg==="glist"){body=glistHTML()}else if(fuelSeg==="homegame"||fuelSeg==="road"){
-    body=gamePlanHTML(fuelSeg==="road"?"road":"home");
-  }else if(fuelSeg==="travel"){
+  if(fuelSeg==="journal"){body=journalBody()}else if(fuelSeg==="plan"){body=sub("plansub",planSub,[["plan","Day plan"],["prep","Meal prep"]])+(planSub==="prep"?mealPrepHTML():planHTML())}else if(fuelSeg==="glist"){body=glistHTML()}else if(fuelSeg==="homegame"||(fuelSeg==="road"&&roadSub!=="travel")){
+    body=(fuelSeg==="road"?sub("roadsub",roadSub,[["game","Game day"],["travel","Travel"]]):"")+gamePlanHTML(fuelSeg==="road"?"road":"home");
+  }else if(fuelSeg==="road"){
     const away=SCHEDULE.filter(x=>!x.home&&x.d>=isoToday()).slice(0,3);
-    body=`<div class="card" style="padding-block:2px">${TRAVEL.map(x=>`<div class="item"><h3>${x.n}</h3><p class="muted" style="font-size:.9rem">${x.d}</p>${x.s?`<p class="src">Source: ${x.s}</p>`:""}</div>`).join("")}</div>
+    body=sub("roadsub",roadSub,[["game","Game day"],["travel","Travel"]])+`<div class="card" style="padding-block:2px">${TRAVEL.map(x=>`<div class="item"><h3>${x.n}</h3><p class="muted" style="font-size:.9rem">${x.d}</p>${x.s?`<p class="src">Source: ${x.s}</p>`:""}</div>`).join("")}</div>
     ${away.length?`<section><h2>Coming road trips</h2><div class="card" style="padding-block:2px">${away.map(x=>`<div class="item"><div class="meal-top"><b>${esc(x.city)}</b><span class="nums">${fmtDate(x.d)}</span></div><p class="muted" style="font-size:.86rem">${esc([CITY[x.city]||"",...matchNotes(x).slice(1)].filter(Boolean).join(" ")||"Pack the road kit.")}</p></div>`).join("")}</div></section>`:""}
     ${(()=>{let cities=[...new Set(SCHEDULE.filter(x=>!x.home&&x.d>=isoToday()).map(x=>x.city))];if(!cities.length)cities=[...new Set(SCHEDULE.filter(x=>!x.home).map(x=>x.city))];cities=cities.filter(c=>CITYFOOD[c]);
       if(!travelCity||!cities.includes(travelCity))travelCity=cities[0];
@@ -3513,8 +3525,12 @@ function vJournal(){
   const d=jGet(jDate), today=isoToday();
   const list=[...d.entries].sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   const m=SCHEDULE.find(x=>x.d===jDate);
-  return `<div class="view"><div><p class="eyebrow module">Scorebook</p><h1 style="margin-top:4px">Performance Journal</h1></div>
-   <div class="datebar"><button class="btn ghost sm" data-jday="-1" aria-label="Previous day">‹</button><b>${jLabel(jDate)}</b><button class="btn ghost sm" data-jday="1" aria-label="Next day" ${jDate>=today?"disabled":""}>›</button></div>
+  return `<div class="view"><div><p class="eyebrow module">Scorebook</p><h1 style="margin-top:4px">Performance Journal</h1></div>${journalBody()}</div>`}
+function journalBody(){
+  const d=jGet(jDate), today=isoToday();
+  const list=[...d.entries].sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const m=SCHEDULE.find(x=>x.d===jDate);
+  return `<div class="datebar"><button class="btn ghost sm" data-jday="-1" aria-label="Previous day">‹</button><b>${jLabel(jDate)}</b><button class="btn ghost sm" data-jday="1" aria-label="Next day" ${jDate>=today?"disabled":""}>›</button></div>
    ${m?`<p class="chip ${m.home?"accent":"violet"}" style="align-self:flex-start">Match day: ${m.home?"vs":"at"} ${esc(m.opp)}</p>`:""}
    <div class="card stack">
     <span class="eyebrow">Training this day</span>
@@ -3528,7 +3544,7 @@ function vJournal(){
       <div class="row" style="align-items:flex-start">${e.photo?`<img src="${e.photo}" alt="" class="jthumb">`:""}<p class="grow">${esc(e.what)||'<span class="muted">No description</span>'}</p></div>
       ${e.energy||e.notes?`<p class="muted" style="font-size:.82rem">${e.energy?`Energy ${e.energy}/5`:""}${e.energy&&e.notes?" · ":""}${esc(e.notes||"")}</p>`:""}
      </button>`).join("")}</div>`:`<div class="card stack"><p>Nothing logged for ${jLabel(jDate)==="Today"?"today":jLabel(jDate)} yet.</p></div>`}
-    <button class="btn block" data-jnew="1">Log a meal or drink</button></section></div>`;
+    <button class="btn block" data-jnew="1">Log a meal or drink</button></section>`;
 }
 function vJournalForm(){
   const e=jEdit, isNew=!jGet(jDate).entries.some(x=>x.id===e.id);
@@ -3628,7 +3644,8 @@ const steps=installSteps(plat);
 }
 function closeInstall(){const el=document.querySelector(".ins-back");if(el)el.remove()}
 addEventListener("keydown",e=>{if(e.key==="Escape")closeInstall()});
-function render(){_render();translateDOM(document.getElementById("app"));translateDOM(document.querySelector("nav.tabs"))}
+function segEdge(s){const ov=s.scrollWidth>s.clientWidth+2,x=s.scrollLeft,end=x+s.clientWidth>=s.scrollWidth-4;if(ov){const r=s.scrollWidth-s.clientWidth;s.style.setProperty("--sw",(s.clientWidth/s.scrollWidth).toFixed(3));s.style.setProperty("--sp",(r?x/r:0).toFixed(3))}s.classList.toggle("ov",ov);s.classList.toggle("end",ov&&end);s.classList.toggle("mid",ov&&!end&&x>4)}
+function render(){_render();translateDOM(document.getElementById("app"));translateDOM(document.querySelector("nav.tabs"));document.querySelectorAll("#app .seg").forEach(segEdge)}
 function _render(){
   applyPrefs();
   const app=$("#app");
@@ -3639,9 +3656,10 @@ function _render(){
   if(!profile.consentAt&&profile.position!=="Staff"){app.innerHTML=vConsent();renderTabs();return}
   if((myAllergens().length||profile.other||oas())&&!profile.ack&&tab!=="edit"){app.innerHTML=vStop();renderTabs();return}
   if(tab==="edit"&&!canEdit)tab="me";
+  if(tab==="journal"&&!jEdit){tab="fuel";fuelSeg="journal"}
   app.dataset.tab=tab;
   app.innerHTML={welcome:vWelcome,feedback:vFeedback,ready:vReady,sky:vSky,at:vAT,home:vHome,hydrate:vHydrate,recover:vRecover,cycle:vCycle,sc:vSC,fuel:vFuel,season:vSeason,journal:vJournal,learn:vLearn,me:vMe,edit:vEdit}[tab]();
-  app.querySelectorAll(".seg").forEach(s=>{const on=s.querySelector('[aria-pressed="true"]');if(on&&s.scrollWidth>s.clientWidth)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2});
+  app.querySelectorAll(".seg").forEach(s=>{const on=s.querySelector('[aria-pressed="true"]');if(on&&s.scrollWidth>s.clientWidth)s.scrollLeft=on.offsetLeft-s.offsetLeft-(s.clientWidth-on.offsetWidth)/2;segEdge(s);s.addEventListener("scroll",()=>segEdge(s),{passive:true})});
   renderTabs();scheduleInstall();checkPatches();if(tab==="home")gdTick();
 }
 document.addEventListener("click",e=>{
@@ -3667,7 +3685,7 @@ document.addEventListener("click",e=>{
   if(planClick(b))return;
   if(ds.patch){const p=PATCHES.find(x=>x.k===ds.patch),on=earnedPatches().has(p.k);toast(on?`${p.n}: ${p.lore}`:`Locked. ${p.how}.`);return}
   if(ds.welcomego){profile.welcomed=true;store.set("profile",profile);tab=ds.welcomego;if(tab==="ready")rDraft=null;if(ds.seg&&tab==="fuel")fuelSeg=ds.seg;learnLesson=null;render();scrollTo({top:0});return}
-  if(ds.tab){tab=ds.tab;learnLesson=null;if(tab==="ready")rDraft=null;render();scrollTo({top:0});return}
+  if(ds.tab){if(ds.tab==="fuel"&&tab!=="fuel"){fuelSeg="journal";jDate=isoToday();jEdit=null}tab=ds.tab;learnLesson=null;if(tab==="ready")rDraft=null;render();scrollTo({top:0});return}
   if(ds.go){e.preventDefault();tab=ds.go;if(tab==="ready")rDraft=null;if(ds.seg){if(tab==="fuel")fuelSeg=ds.seg;if(tab==="learn")learnTab=ds.seg;}render();scrollTo({top:0});return}
   if(ds.lesson!==undefined){learnLesson=ds.lesson||null;tab="learn";render();scrollTo({top:0});return}
   if(ds.learned){EDU.learned=EDU.learned.includes(ds.learned)?EDU.learned.filter(x=>x!==ds.learned):[...EDU.learned,ds.learned];saveEdu();const on=EDU.learned.includes(ds.learned);render();if(on)logStamp("Lesson learned");return}
@@ -3689,7 +3707,7 @@ document.addEventListener("click",e=>{
   const rq=b.closest("[data-rq]");
   if(rq){const k=rq.dataset.rq,v=k==="sleepH"?ds.v:+ds.v;rDraft[k]=rDraft[k]===v?undefined:v;rq.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(k==="sleepH"?x.dataset.v:+x.dataset.v)===String(rDraft[k])));return}
   const segset=b.closest("[data-segset]");
-  if(segset){const k=segset.dataset.segset,v=ds.v;if(k==="fuel")fuelSeg=v;if(k==="season")seasonSeg=v;if(k==="city")travelCity=v;if(k==="mpstore"){if(MPB.store!==v){MPB.store=v;MPB.one=null;mpbSave()}}render();return}
+  if(segset){const k=segset.dataset.segset,v=ds.v;if(k==="fuel"){fuelSeg=v;if(v==="road")roadSub="game";if(v==="plan")planSub="plan"}if(k==="plansub")planSub=v;if(k==="roadsub")roadSub=v;if(k==="season")seasonSeg=v;if(k==="city")travelCity=v;if(k==="mpstore"){if(MPB.store!==v){MPB.store=v;MPB.one=null;mpbSave()}}render();return}
   if(ds.edadd){ED.announcements.push({t:"",d:"",tag:"Nutrition",when:isoToday()});render();return}
   if(ds.edrm!==undefined){ED.announcements.splice(+ds.edrm,1);render();return}
   if(ds.eddiscard){ED=clone(DATA);render();toast("Changes discarded");return}

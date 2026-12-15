@@ -16,7 +16,7 @@ Owner: Nick, sports dietitian. Wants honest, evidence-based answers, detail, and
 
 ## Google Sheets
 - **Public sheet "I LOVB LA"** is read by the app through gviz CSV. Tab gids are Emma 0, Team 1, How to use 2, Programs 3, Lifts 4, Roster 5, Nutrition 6 and Lists 7 (hidden). Anyone with the link can read it, so never put athlete names, injuries or medical details there.
-- **Private sheet "Orbit Staff Data"** must stay Restricted. It has the tabs Team summary (formulas only, don't overwrite), Questions, Recovery, Lifts, Conditioning, Nutrition and Hydration, and the Apps Script writes athlete logs to it. The deployed script matches `scripts/roster-apps-script.gs` (Questions support verified Nov 27).
+- **Private sheet "Orbit Staff Data"** must stay Restricted. It has the tabs Team summary (formulas only, don't overwrite), Questions, Recovery, Lifts, Conditioning, Nutrition and Hydration, and the Apps Script writes athlete logs to it. As of Dec 15 the deployed script is OLDER than `scripts/roster-apps-script.gs` (no Rehab tab, no notes arriving): Nick must deploy a new version after pasting the repo copy.
 - gviz drops text values in columns it infers are numeric. Keep the Sets, Reps and Lifts F–I columns formatted as plain TEXT.
 
 ## Key behaviours
@@ -35,6 +35,10 @@ Owner: Nick, sports dietitian. Wants honest, evidence-based answers, detail, and
 - **10:30 team snack** uses the `bridge` bank (carbs + 5–15 g protein); pre-sleep defaults to `hp:1` options (30 g+ protein).
 - **Staff accounts never send logs** (`staffSend` returns early for position Staff). Match-day reminders (`matchRemItems`) and jet-lag cards (`jetlagHTML`, east-of-LA road trips) live in the road/home game plans.
 - **Translations:** `addT([[en, ja, pt]])` takes exact, trimmed keys. Write any JS generated from Python with `json.dumps(ensure_ascii=False)`.
+- **Fuel tab:** opens on the Performance Journal (`journalBody()`, segment `journal`; the old `journal` tab redirects here). Segments: Journal, Meal plan & prep (sub-tabs `planSub` plan/prep), Home game, Road & travel (sub-tabs `roadSub` game/travel), Eating out, At home. Old seg names `mealprep` and `travel` still work and map to the sub-tabs.
+- **Tab rows:** every `.seg` that overflows gets edge fades and a thin position track drawn from `--sw`/`--sp` (`segEdge`), since iOS shows no persistent scrollbar.
+- **Check-in to staff:** the `ready` payload carries `note` and `helped` (yesterday's recovery chips, English labels); Recovery tab columns N and O. Toggling yesterday's chips after a check-in re-sends it. Every staff log carries `lang`; the script translates notes, questions and meal text to English with `LanguageApp` ("English [original: …]").
+- **Lift typo guard:** a set over 1000 lb / 450 kg or 100 reps is refused with a "Check that set" toast.
 
 ## Open items
 - Athlete handouts live in `handouts/` (see its README to rebuild after app changes). Emma's briefing deck (artifact https://claude.ai/artifact/2oeVbQfHtzvksPiqdtfp5n) is staff-facing and kept out of the repo; its source was only in the session scratchpad.
