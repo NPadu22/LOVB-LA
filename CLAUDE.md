@@ -16,7 +16,7 @@ Owner: Nick, sports dietitian. Wants honest, evidence-based answers, detail, and
 
 ## Google Sheets
 - **Public sheet "I LOVB LA"** is read by the app through gviz CSV. Tab gids are Emma 0, Team 1, How to use 2, Programs 3, Lifts 4, Roster 5, Nutrition 6 and Lists 7 (hidden). Anyone with the link can read it, so never put athlete names, injuries or medical details there.
-- **Private sheet "Orbit Staff Data"** must stay Restricted. It has the tabs Team summary (formulas only, don't overwrite), Questions, Recovery, Lifts, Conditioning, Nutrition and Hydration, and the Apps Script writes athlete logs to it. As of Dec 15 the deployed script is OLDER than `scripts/roster-apps-script.gs` (no Rehab tab, no notes arriving): Nick must deploy a new version after pasting the repo copy.
+- **Private sheet "Orbit Staff Data"** must stay Restricted. It has the tabs Team summary (formulas only, don't overwrite), Questions, Recovery, Lifts, Conditioning, Nutrition and Hydration, and the Apps Script writes athlete logs to it. As of Dec 15 the deployed script appears OLDER than `scripts/roster-apps-script.gs` (no Rehab tab, no notes arriving): Nick must deploy a new version after pasting the repo copy.
 - gviz drops text values in columns it infers are numeric. Keep the Sets, Reps and Lifts F–I columns formatted as plain TEXT.
 
 ## Key behaviours
