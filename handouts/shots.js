@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const OUT=__dirname+'/img/';
 (async()=>{const fs=require('fs');fs.mkdirSync(OUT,{recursive:true});
 const b=await chromium.launch();
-const p=await b.newPage({viewport:{width:375,height:812},colorScheme:'dark',deviceScaleFactor:2});
+const p=await b.newPage({viewport:{width:375,height:812},colorScheme:'dark',deviceScaleFactor:2});await p.clock.setFixedTime(new Date('2027-01-12T09:30:00'));
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+require('path').resolve(__dirname,'..','LA Orbit Nutrition.html').replace(/ /g,'%20')+'');
 await p.evaluate(()=>{const iso=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};

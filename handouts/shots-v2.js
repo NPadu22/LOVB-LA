@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const OUT=__dirname+'/img/';
 (async()=>{const b=await chromium.launch();
-const p=await b.newPage({viewport:{width:375,height:812},colorScheme:'dark',deviceScaleFactor:2});
+const p=await b.newPage({viewport:{width:375,height:812},colorScheme:'dark',deviceScaleFactor:2});await p.clock.setFixedTime(new Date('2027-01-12T09:30:00'));
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/docs\.google\.com|script\.google\.com/,r=>r.fulfill({status:200,contentType:'text/csv',headers:{'access-control-allow-origin':'*'},body:'"Date"\n'}));
 await p.goto('file://'+require('path').resolve(__dirname,'..','LA Orbit Nutrition.html').replace(/ /g,'%20')+'');

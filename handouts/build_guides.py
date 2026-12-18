@@ -183,4 +183,11 @@ T["pt"]["f"][2]="Abra <b>Como preparar</b> para ver a receita e toque em <b>Regi
 T["pt"].update(
  k2=("Registre cada série","Cada série tem sua própria linha. O peso da última vez aparece clarinho na caixa: digite um novo ou toque em <b>Registrar</b> para repetir. Exercícios do mesmo bloco têm a mesma cor."),
  t3=("Marque como feito","Toque em <b>Marcar como feito</b> em cada exercício. Cada programa mostra sua semana, seg–dom, com a contagem de dias feitos; zera toda segunda."))
+# --- v7: Fuel opens on the journal; Meal plan & prep and Road & travel are combined tabs ---
+for c,(a,b,p,q,road) in {
+ "en":("Fuel › Meal plan</b>","Fuel › Meal plan & prep</b>","<b>Meal prep:</b>","<b>Meal prep</b> (next to Day plan):","<b>Home game</b> and <b>Road & travel</b> have match-day plans timed back from first serve, plus city food guides."),
+ "ja":("栄養 › 食事プラン</b>","栄養 › 食事プラン・作り置き</b>","<b>作り置き:</b>","<b>作り置き</b>(1日のプランの隣):","<b>ホーム戦</b>と<b>アウェー・遠征</b>には、ファーストサーブから逆算した試合日プランと都市別フードガイドがあります。"),
+ "pt":("Alimentação › Plano alimentar</b>","Alimentação › Plano e marmitas</b>","<b>Marmitas:</b>","<b>Marmitas</b> (ao lado de Plano do dia):","<b>Jogo em casa</b> e <b>Fora e viagem</b> têm planos de jogo contados a partir do primeiro saque e guias de comida por cidade.")}.items():
+    f=T[c]["f"];assert a in f[0] and p in f[3],c
+    f[0]=f[0].replace(a,b);f[3]=f[3].replace(p,q);f[4]=road
 for code in T: open(f"guide-{code}.html","w").write(page(None,code))

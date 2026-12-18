@@ -15,4 +15,4 @@ Run these from this folder (Playwright is pre-installed in Claude Code cloud ses
 2. `node topdf-athlete.js`. This rebuilds the athlete guide PDF and checks that nothing overflows a slide.
 3. `python3 build_guides.py && node topdf-guides.js`. This rebuilds the three quick guides and checks for overflow.
 
-The screenshot scripts load `../LA Orbit Nutrition.html` relative to this folder.
+The screenshot scripts load `../LA Orbit Nutrition.html` relative to this folder. They pin the clock to Jan 12, 2027 (`p.clock.setFixedTime`) so the shots show the year-round tab icons and no match-day screen; change that date if the schedule makes it a match or travel day.
