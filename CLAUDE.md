@@ -36,7 +36,7 @@ Owner: Nick, sports dietitian. Wants honest, evidence-based answers, detail, and
 - **Staff accounts never send logs** (`staffSend` returns early for position Staff). Match-day reminders (`matchRemItems`) and jet-lag cards (`jetlagHTML`, east-of-LA road trips) live in the road/home game plans.
 - **Translations:** `addT([[en, ja, pt]])` takes exact, trimmed keys. Write any JS generated from Python with `json.dumps(ensure_ascii=False)`.
 - **Fuel tab:** opens on the Performance Journal (`journalBody()`, segment `journal`; the old `journal` tab redirects here). Segments: Journal, Meal plan & prep (sub-tabs `planSub` plan/prep), Home game, Road & travel (sub-tabs `roadSub` game/travel), Eating out, At home. Old seg names `mealprep` and `travel` still work and map to the sub-tabs.
-- **Tab rows:** every `.seg` that overflows gets edge fades and a thin position track drawn from `--sw`/`--sp` (`segEdge`), since iOS shows no persistent scrollbar.
+- **Tab rows:** every `.seg` that overflows gets edge fades only (`segEdge` toggles `ov`/`mid`/`end`). Nick removed the position track under the row on Dec 18; don't add it back.
 - **Check-in to staff:** the `ready` payload carries `note` and `helped` (yesterday's recovery chips, English labels); Recovery tab columns N and O. Toggling yesterday's chips after a check-in re-sends it. Every staff log carries `lang`; the script translates notes, questions and meal text to English with `LanguageApp` ("English [original: …]").
 - **Lift typo guard:** a set over 1000 lb / 450 kg or 100 reps is refused with a "Check that set" toast.
 
