@@ -1677,7 +1677,10 @@ function liftRows(text){const R=parseCSV(text);if(R.length<2)return [];const H=R
   if(iS<0||iE<0)return null;
   return R.slice(1).map(r=>{const v=g(r,iV),s=g(r,iS);return {s,who:g(r,iF),block:g(r,iB),o:g(r,iO),n:g(r,iE),sets:g(r,iSe),reps:g(r,iR),int:g(r,iI),rest:g(r,iRe),cue:g(r,iC),video:/^https:\/\//i.test(v)?v:"",track:g(r,iT)?g(r,iT).toLowerCase()==="yes":!/condition/i.test(s),show:g(r,iSh).toLowerCase()}}).filter(x=>x.s&&x.n&&x.show!=="no")}
 const isCond=s=>/condition/i.test(s);
-function scRows(){return (CONFIG.liftsSheetCSV&&SHEET.lift?SHEET.lift.rows:[]).filter(x=>progFor({who:x.who}))}
+/* A session with any row coded to this athlete (e.g. JLEE, or "MVER, JLEE") replaces that session's position/Everyone rows for them */
+function scRows(){const R=(CONFIG.liftsSheetCSV&&SHEET.lift?SHEET.lift.rows:[]).filter(x=>progFor({who:x.who})),c=myCode().toLowerCase();
+  if(!c||(profile&&profile.position==="Staff"))return R;const isMine=x=>progTokens(x.who).includes(c),own=new Set(R.filter(isMine).map(x=>x.s));
+  return R.filter(x=>!own.has(x.s)||isMine(x))}
 function scSessions(){const R=scRows(),S=[];R.forEach(x=>{if(!S.includes(x.s))S.push(x.s)});return S}
 const liftKey=n=>n.toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let LIFTDONE=store.get("liftdone",{}),LIFTLOG=store.get("liftlog",{}),SCDONE=store.get("scdone",{}),SCUNIT=store.get("scunit","lb"),scSel=null,scOpen=null,scRPE=null;
