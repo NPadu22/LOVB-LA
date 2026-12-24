@@ -421,6 +421,9 @@ nav.tabs button[aria-current="page"] svg{color:var(--accent-text);transform:tran
 .ann{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
 .ann:last-child{border-bottom:0}
 .ann .row{justify-content:space-between}
+/* long staff "For:" labels wrap instead of pushing the page wider */
+.chip.violet{white-space:normal;line-height:1.35;text-align:left;min-width:0;overflow-wrap:anywhere}
+.ann .row,.feature>.row,.feature>.row>.row{flex-wrap:wrap;min-width:0}.feature,.ann{min-width:0;overflow-wrap:anywhere}
 
 /* flight-plan card (paper checklist) */
 .plan{position:relative;background:linear-gradient(90deg,transparent 46px,rgb(255 94 26 / .45) 46px 47px,transparent 47px),var(--paper);color:var(--ink);border-radius:var(--r);overflow:hidden;padding:0 18px 4px 60px;box-shadow:0 10px 28px rgb(0 0 0 / .22)}
