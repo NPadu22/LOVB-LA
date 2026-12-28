@@ -1678,7 +1678,10 @@ function liftRows(text){const R=parseCSV(text);if(R.length<2)return [];const H=R
   const col=n=>H.findIndex(h=>h===n||h.startsWith(n)),g=(r,i)=>i<0?"":(r[i]||"").trim();
   const iS=[col("session"),col("day"),col("lift")].find(i=>i>=0)??-1,iF=col("for"),iB=col("block"),iO=col("order"),iE=col("exercise"),iSe=col("sets"),iR=col("reps"),iI=col("intensity"),iRe=col("rest"),iC=col("cue"),iV=col("video"),iT=col("track"),iSh=col("show");
   if(iS<0||iE<0)return null;
-  return R.slice(1).map(r=>{const v=g(r,iV),s=g(r,iS);return {s,who:g(r,iF),block:g(r,iB),o:g(r,iO),n:g(r,iE),sets:g(r,iSe),reps:g(r,iR),int:g(r,iI),rest:g(r,iRe),cue:g(r,iC),video:/^https:\/\//i.test(v)?v:"",track:g(r,iT)?g(r,iT).toLowerCase()==="yes":!/condition/i.test(s),show:g(r,iSh).toLowerCase()}}).filter(x=>x.s&&x.n&&x.show!=="no")}
+  /* blank Exercise but a filled row (e.g. Order WU / WORK / RECOVERY with sets, reps, rpm): name it from Order so it isn't dropped */
+  const ordName=o=>({WU:"Warm-up",WARMUP:"Warm-up","WARM-UP":"Warm-up",WORK:"Work intervals",RECOVERY:"Recovery",REC:"Recovery",CD:"Cool-down",COOLDOWN:"Cool-down","COOL-DOWN":"Cool-down"})[o.toUpperCase().replace(/\s+/g,"")]||o;
+  const exName=r=>g(r,iE)||(g(r,iO)&&[iSe,iR,iI,iC].some(i=>g(r,i))?ordName(g(r,iO)):"");
+  return R.slice(1).map(r=>{const v=g(r,iV),s=g(r,iS);return {s,who:g(r,iF),block:g(r,iB),o:g(r,iO),n:exName(r),sets:g(r,iSe),reps:g(r,iR),int:g(r,iI),rest:g(r,iRe),cue:g(r,iC),video:/^https:\/\//i.test(v)?v:"",track:g(r,iT)?g(r,iT).toLowerCase()==="yes":!/condition/i.test(s),show:g(r,iSh).toLowerCase()}}).filter(x=>x.s&&x.n&&x.show!=="no")}
 const isCond=s=>/condition/i.test(s);
 /* A session with any row coded to this athlete (e.g. JLEE, or "MVER, JLEE") replaces that session's position/Everyone rows for them */
 function scRows(){const R=(CONFIG.liftsSheetCSV&&SHEET.lift?SHEET.lift.rows:[]).filter(x=>progFor({who:x.who})),c=myCode().toLowerCase();
